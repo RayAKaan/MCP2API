@@ -14,13 +14,30 @@ pub(crate) async fn discover(c: &Client, ttl: &mut Duration) -> Result<Vec<(Tool
     let info = c.peer_info().context("missing server capabilities")?;
     let mut all = Vec::new();
     if info.capabilities.tools.is_some() {
-        let page = c.list_all_tools_with_max_pages(100).await?;
-        if let Some(ms) = page.ttl_ms {
-            *ttl = (*ttl).min(Duration::from_millis(ms));
+        let limit = 10000usize;
+        let mut cursor: Option<String> = None;
+        let mut seen = std::collections::HashSet::new();
+        for _ in 0..=limit {
+            let mut params = rmcp::model::PaginatedRequestParams::default();
+            params.cursor = cursor.clone();
+            let page = c.list_tools(Some(params)).await?;
+            if let Some(next) = &page.next_cursor
+                && !seen.insert(next.to_string())
+            {
+                anyhow::bail!("tool list cursor repeated")
+            }
+            for t in page.tools {
+                all.push((t, Route::Native, V::Null));
+            }
+            if all.len() > limit {
+                anyhow::bail!("tool budget exceeded (max {limit})")
+            }
+            cursor = page.next_cursor;
+            if cursor.is_none() {
+                break;
+            }
         }
-        for t in page.items {
-            all.push((t, Route::Native, V::Null))
-        }
+        anyhow::ensure!(cursor.is_none(), "tool listing did not finish");
     }
     if info.capabilities.resources.is_some() {
         let page = c.list_all_resources_with_max_pages(100).await?;

@@ -24,6 +24,17 @@ enum Action {
     SampleServer,
     /// Create a private empty configuration
     Init,
+    /// Validate config and report upstream discovery/health
+    Check,
+    /// Show detected agent MCP config files (dry-run; no writes)
+    Setup {
+        /// Actually apply changes (requires --yes)
+        #[arg(long)]
+        apply: bool,
+        /// Confirm apply
+        #[arg(long)]
+        yes: bool,
+    },
     /// Add a trusted stdio command after -- or an HTTP URL
     Connect {
         name: String,
@@ -194,6 +205,106 @@ async fn main() -> Result<()> {
             if h.exists() {
                 print!("{}", fs::read_to_string(h)?)
             }
+            return Ok(());
+        }
+        Check => {
+            let e = Engine::open(p.clone()).await?.scoped(principal.clone());
+            let cat = e.catalog(principal == "owner").await?;
+            let ops = cat["operations"].as_array().cloned().unwrap_or_default();
+            let health = cat.get("health").cloned().unwrap_or(json!({}));
+            let allowed = ops.iter().filter(|o| o["allowed"] == true).count();
+            println!(
+                "{}",
+                serde_json::to_string_pretty(
+                    &json!({"config":p,"health":health,"operations":ops.len(),"allowed":allowed,"ready":health.as_object().map(|m| !m.is_empty() && m.values().all(|v| v.as_str().unwrap_or("").starts_with("ready:"))).unwrap_or(false)})
+                )?
+            );
+            return Ok(());
+        }
+        Setup { apply, yes } => {
+            let home = PathBuf::from(
+                std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
+                    .context("home dir not found")?,
+            );
+            let candidates: Vec<(&str, PathBuf)> = vec![
+                ("OpenCode", home.join(".config/opencode/opencode.json")),
+                (
+                    "Claude Desktop",
+                    std::env::var_os("APPDATA")
+                        .map(PathBuf::from)
+                        .unwrap_or(home.clone())
+                        .join("Claude/claude_desktop_config.json"),
+                ),
+                ("Codex", home.join(".codex/config.toml")),
+                ("Cursor", home.join(".cursor/mcp.json")),
+                (
+                    "VS Code",
+                    std::env::var_os("APPDATA")
+                        .map(PathBuf::from)
+                        .unwrap_or(home.clone())
+                        .join("Code/User/mcp.json"),
+                ),
+            ];
+            let mut found = vec![];
+            for (name, path) in candidates {
+                if path.exists() {
+                    found.push(json!({"agent":name,"path":path,"detected":true}));
+                } else {
+                    found.push(json!({"agent":name,"path":path,"detected":false}));
+                }
+            }
+            let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("mcp2api"));
+            let proposal = json!({
+                "action":"dry-run",
+                "config": p,
+                "mcp2api_command": [exe.to_string_lossy(), "mcp", "--config", &p.to_string_lossy()],
+                "detected_agents": found,
+                "notes": [
+                    "No files were changed.",
+                    "Automatic apply is supported only for OpenCode JSON when --apply --yes is passed.",
+                    "For other agents, add the shown mcp2api command as an MCP stdio server manually.",
+                    "MCP2API uses local-first secure defaults; do not expose it publicly without explicit auth."
+                ]
+            });
+            if apply {
+                ensure!(yes, "pass --yes to confirm config changes");
+                let op = home.join(".config/opencode/opencode.json");
+                ensure!(op.exists(), "OpenCode config not found; no changes made");
+                let raw = fs::read_to_string(&op)?;
+                let mut v: Value =
+                    serde_json::from_str(&raw).context("OpenCode config is not valid JSON")?;
+                let mcp = v
+                    .as_object_mut()
+                    .context("OpenCode config must be a JSON object")?
+                    .entry("mcp")
+                    .or_insert_with(|| json!({}));
+                let mcp_obj = mcp
+                    .as_object_mut()
+                    .context("OpenCode mcp field must be an object")?;
+                ensure!(
+                    !mcp_obj.contains_key("mcp2api"),
+                    "mcp2api entry already exists; no changes made"
+                );
+                let backup = op.with_extension("json.bak.mcp2api");
+                fs::write(&backup, &raw)?;
+                mcp_obj.insert("mcp2api".into(), json!({"type":"local","command":[exe.to_string_lossy(),"mcp","--config",p.to_string_lossy()],"enabled":true}));
+                let tmp = op.with_extension("json.tmp.mcp2api");
+                fs::write(
+                    &tmp,
+                    serde_json::to_string_pretty(&v)?
+                        + "
+",
+                )?;
+                fs::rename(&tmp, &op)?;
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(
+                        &json!({"applied":true,"agent":"OpenCode","path":op,"backup":backup,"entry":"mcp2api"})
+                    )?
+                );
+                return Ok(());
+            }
+            println!("{}", serde_json::to_string_pretty(&proposal)?);
             return Ok(());
         }
         _ => {}
