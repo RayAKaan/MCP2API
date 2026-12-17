@@ -9,8 +9,16 @@ pub fn child(bin: &str, s: &Server) -> Result<(Command, Option<tempfile::NamedTe
             .chain(s.env.iter().cloned())
             .collect();
         if cfg!(windows) {
-            for k in ["SystemRoot", "WINDIR", "ComSpec", "SystemDrive", "TEMP", "TMP"] {
-                if std::env::var_os(k).is_some() && !keys.iter().any(|x| x.eq_ignore_ascii_case(k)) {
+            for k in [
+                "SystemRoot",
+                "WINDIR",
+                "ComSpec",
+                "SystemDrive",
+                "TEMP",
+                "TMP",
+            ] {
+                if std::env::var_os(k).is_some() && !keys.iter().any(|x| x.eq_ignore_ascii_case(k))
+                {
                     keys.push(k.to_string());
                 }
             }
@@ -20,7 +28,8 @@ pub fn child(bin: &str, s: &Server) -> Result<(Command, Option<tempfile::NamedTe
                 !k.eq_ignore_ascii_case("MCP2API_TOKEN"),
                 "reserved variable"
             );
-            let val = std::env::var_os(&k).with_context(|| format!("server variable missing: {k}"))?;
+            let val =
+                std::env::var_os(&k).with_context(|| format!("server variable missing: {k}"))?;
             c.env(&k, val);
         }
         return Ok((c, None));

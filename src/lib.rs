@@ -363,10 +363,11 @@ impl Engine {
                 && old.source == reg.source
                 && old.at.elapsed() < old.ttl
                 && old.health.values().all(|x| x.starts_with("ready:"))
-                && old
-                    .entries
-                    .values()
-                    .all(|e| !e.client.is_closed() && !e.client.is_transport_closed() && e.epoch == e.client.service().epoch())
+                && old.entries.values().all(|e| {
+                    !e.client.is_closed()
+                        && !e.client.is_transport_closed()
+                        && e.epoch == e.client.service().epoch()
+                })
             {
                 return Ok(());
             }
@@ -374,7 +375,11 @@ impl Engine {
                 let existing = if old.source == reg.source {
                     old.entries
                         .values()
-                        .find(|e| e.server == n && !e.client.is_closed() && !e.client.is_transport_closed())
+                        .find(|e| {
+                            e.server == n
+                                && !e.client.is_closed()
+                                && !e.client.is_transport_closed()
+                        })
                         .map(|e| e.client.clone())
                 } else {
                     None
@@ -412,7 +417,8 @@ impl Engine {
                     reg.health.insert(n, format!("unavailable: {msg}"));
                 }
                 Err(_) => {
-                    reg.health.insert(n, "unavailable: discovery timed out after 12s".into());
+                    reg.health
+                        .insert(n, "unavailable: discovery timed out after 12s".into());
                 }
             }
         }

@@ -271,7 +271,10 @@ pub async fn http(e: Engine, port: u16, key: String) -> Result<()> {
  .layer(DefaultBodyLimit::max(1024*1024))
  .layer(middleware::from_fn_with_state((format!("Bearer {key}"),addr.clone(),e.service.clone()),auth))
  .with_state(e);
-    eprintln!("MCP2API {} listening on http://{addr}", env!("CARGO_PKG_VERSION"));
+    eprintln!(
+        "MCP2API {} listening on http://{addr}",
+        env!("CARGO_PKG_VERSION")
+    );
     eprintln!("health:  /health/ready  /health/live");
     eprintln!("api:     /v1/search /v1/inspect /v1/call /v1/run /v1/tools");
     axum::serve(socket, app)
