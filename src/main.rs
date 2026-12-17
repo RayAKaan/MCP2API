@@ -34,6 +34,21 @@ enum Action {
         /// Confirm apply
         #[arg(long)]
         yes: bool,
+        /// Target agent id: opencode|claude-desktop|codex|cursor|vscode
+        #[arg(long, default_value = "opencode")]
+        agent: String,
+    },
+    /// Restore a config file backup created by setup
+    Restore {
+        /// Confirm restore
+        #[arg(long)]
+        yes: bool,
+        /// Backup file to restore
+        #[arg(long)]
+        backup: Option<PathBuf>,
+        /// Target config file path
+        #[arg(long)]
+        target: Option<PathBuf>,
     },
     /// Add a trusted stdio command after -- or an HTTP URL
     Connect {
@@ -221,37 +236,39 @@ async fn main() -> Result<()> {
             );
             return Ok(());
         }
-        Setup { apply, yes } => {
+        Setup { apply, yes, agent } => {
             let home = PathBuf::from(
                 std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
                     .context("home dir not found")?,
             );
-            let candidates: Vec<(&str, PathBuf)> = vec![
-                ("OpenCode", home.join(".config/opencode/opencode.json")),
+            let candidates: Vec<(&str, PathBuf, &str)> = vec![
                 (
-                    "Claude Desktop",
+                    "opencode",
+                    home.join(".config/opencode/opencode.json"),
+                    "supported-auto-json",
+                ),
+                (
+                    "claude-desktop",
                     std::env::var_os("APPDATA")
                         .map(PathBuf::from)
                         .unwrap_or(home.clone())
                         .join("Claude/claude_desktop_config.json"),
+                    "manual",
                 ),
-                ("Codex", home.join(".codex/config.toml")),
-                ("Cursor", home.join(".cursor/mcp.json")),
+                ("codex", home.join(".codex/config.toml"), "manual-toml"),
+                ("cursor", home.join(".cursor/mcp.json"), "manual"),
                 (
-                    "VS Code",
+                    "vscode",
                     std::env::var_os("APPDATA")
                         .map(PathBuf::from)
                         .unwrap_or(home.clone())
                         .join("Code/User/mcp.json"),
+                    "manual",
                 ),
             ];
             let mut found = vec![];
-            for (name, path) in candidates {
-                if path.exists() {
-                    found.push(json!({"agent":name,"path":path,"detected":true}));
-                } else {
-                    found.push(json!({"agent":name,"path":path,"detected":false}));
-                }
+            for (name, path, mode) in &candidates {
+                found.push(json!({"agent":name,"path":path,"detected":path.exists(),"mode":mode}));
             }
             let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("mcp2api"));
             let proposal = json!({
@@ -261,13 +278,17 @@ async fn main() -> Result<()> {
                 "detected_agents": found,
                 "notes": [
                     "No files were changed.",
-                    "Automatic apply is supported only for OpenCode JSON when --apply --yes is passed.",
-                    "For other agents, add the shown mcp2api command as an MCP stdio server manually.",
-                    "MCP2API uses local-first secure defaults; do not expose it publicly without explicit auth."
+                    "Auto-apply is currently implemented for OpenCode JSON only (--agent opencode --apply --yes).",
+                    "For other agents, add the shown mcp2api stdio command manually.",
+                    "MCP2API is local-first and secure-by-default; do not expose public endpoints without explicit auth."
                 ]
             });
             if apply {
                 ensure!(yes, "pass --yes to confirm config changes");
+                ensure!(
+                    agent == "opencode",
+                    "automatic apply currently supports --agent opencode only"
+                );
                 let op = home.join(".config/opencode/opencode.json");
                 ensure!(op.exists(), "OpenCode config not found; no changes made");
                 let raw = fs::read_to_string(&op)?;
@@ -286,25 +307,43 @@ async fn main() -> Result<()> {
                     "mcp2api entry already exists; no changes made"
                 );
                 let backup = op.with_extension("json.bak.mcp2api");
-                fs::write(&backup, &raw)?;
+                if !backup.exists() {
+                    fs::write(&backup, &raw)?;
+                }
                 mcp_obj.insert("mcp2api".into(), json!({"type":"local","command":[exe.to_string_lossy(),"mcp","--config",p.to_string_lossy()],"enabled":true}));
                 let tmp = op.with_extension("json.tmp.mcp2api");
-                fs::write(
-                    &tmp,
-                    serde_json::to_string_pretty(&v)?
-                        + "
-",
-                )?;
+                fs::write(&tmp, serde_json::to_string_pretty(&v)? + "\n")?;
                 fs::rename(&tmp, &op)?;
                 println!(
                     "{}",
                     serde_json::to_string_pretty(
-                        &json!({"applied":true,"agent":"OpenCode","path":op,"backup":backup,"entry":"mcp2api"})
+                        &json!({"applied":true,"agent":"opencode","path":op,"backup":backup,"entry":"mcp2api","note":"backup kept; use restore command with --backup and --target --yes to revert"})
                     )?
                 );
                 return Ok(());
             }
             println!("{}", serde_json::to_string_pretty(&proposal)?);
+            return Ok(());
+        }
+        Restore {
+            yes,
+            backup,
+            target,
+        } => {
+            ensure!(yes, "pass --yes to confirm restore");
+            let backup = backup.context("pass --backup <path>")?;
+            let target = target.context("pass --target <path>")?;
+            ensure!(backup.exists(), "backup not found");
+            let raw = fs::read(&backup)?;
+            let tmp = target.with_extension("restore.tmp");
+            fs::write(&tmp, &raw)?;
+            fs::rename(&tmp, &target)?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(
+                    &json!({"restored":true,"target":target,"backup":backup})
+                )?
+            );
             return Ok(());
         }
         _ => {}
