@@ -1,0 +1,14 @@
+[
+  {
+    "discover": false,
+    "read_tools": 10,
+    "operation": "local.read_text_file",
+    "read_verified": true
+  },
+  {
+    "discover": true,
+    "read_tools": 10,
+    "operation": "local.read_text_file",
+    "read_verified": true
+  }
+]

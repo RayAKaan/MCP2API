@@ -1,0 +1,24 @@
+[package]
+name="mcp2api"
+version="0.4.0"
+edition="2024"
+license="MIT"
+description="Local MCP tool gateway with verified result projections"
+[dependencies]
+rmcp={version="=3.15.0",features=["client","server","transport-child-process","transport-streamable-http-client-reqwest","transport-io"]}
+tokio={version="1",features=["full"]}
+axum="0.8"
+serde={version="1",features=["derive"]}
+serde_json="1"
+sha2="0.10"
+clap={version="4",features=["derive"]}
+anyhow="1"
+futures="0.3"
+jsonschema={version="0.37",default-features=false}
+subtle="2"
+tempfile="3"
+reqwest={version="0.13",default-features=false,features=["rustls-no-provider"]}
+rustls={version="0.23",default-features=false,features=["ring","std","tls12"]}
+[profile.release]
+opt-level=2
+strip=true

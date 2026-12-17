@@ -1,0 +1,257 @@
+[
+  {
+    "id": "e0a2f7cd7cf765f59595",
+    "ok": false,
+    "operations": [
+      "a59a2757b5ab30d7984fe94d2d76812a7f82b52777452858c5f5579185154b05"
+    ],
+    "principal": "owner",
+    "state": "pending",
+    "time": 1797431698
+  },
+  {
+    "attempted": 0,
+    "coverage": {
+      "basis": "requested calls only",
+      "complete": false,
+      "requested": 1
+    },
+    "elapsed_us": 2689,
+    "evidence": {
+      "combine_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "events": [],
+      "join": null,
+      "plan_hash": "8bb3fb3d4d690b8113c2fcc685c43870e844b3b4552a7401881d02460817ee15",
+      "sources": [
+        {
+          "depends": [],
+          "grant": "91143e186c9a77ac54acf4c01146898527c14eb04678b562f1c4f5ccae1b52e4",
+          "input_hash": "f3013f933b9fb80ab6d995e7ad9da36f683837ba1d81e950c943d40111eac2f0",
+          "operations": null,
+          "step": 0,
+          "view_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "id": "e0a2f7cd7cf765f59595",
+    "metrics": {
+      "encode_hash_us": 0,
+      "pending_batch": 1,
+      "pending_us": 2561,
+      "prepare_us": 0,
+      "processing_us": 0,
+      "upstream_total_us": 0
+    },
+    "ok": false,
+    "operations": [
+      "a59a2757b5ab30d7984fe94d2d76812a7f82b52777452858c5f5579185154b05"
+    ],
+    "principal": "owner",
+    "returned": 0,
+    "state": "refused",
+    "time": 1797431698
+  },
+  {
+    "id": "55ad1deb764c2b8a90b2",
+    "ok": false,
+    "operations": [
+      "a59a2757b5ab30d7984fe94d2d76812a7f82b52777452858c5f5579185154b05"
+    ],
+    "principal": "owner",
+    "state": "pending",
+    "time": 1797431698
+  },
+  {
+    "attempted": 1,
+    "coverage": {
+      "basis": "requested calls only",
+      "complete": false,
+      "requested": 1
+    },
+    "elapsed_us": 614,
+    "evidence": {
+      "combine_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "events": [
+        {
+          "bytes": 96,
+          "elapsed_us": 356,
+          "sha256": "fbbf195fe970fdcaf47e30989b2f0e5557228ff800e2597291e36907c1b1fa4e",
+          "state": "received",
+          "step": 0
+        }
+      ],
+      "join": null,
+      "plan_hash": "8a33419d006621646aa6b156535efed45948f5f28ac0606b8d450e71e1adf072",
+      "sources": [
+        {
+          "depends": [],
+          "grant": "91143e186c9a77ac54acf4c01146898527c14eb04678b562f1c4f5ccae1b52e4",
+          "input_hash": "2bfd14f43d17fc7cea24e0917a8879b4b2f880b8baeec1b9d90fbaad655e71bd",
+          "operations": {
+            "aggregate": null,
+            "descending": false,
+            "distinct": null,
+            "expect": 999,
+            "fields": null,
+            "filter_key": null,
+            "limit": null,
+            "range_key": null,
+            "sort": null,
+            "unique": null
+          },
+          "step": 0,
+          "view_hash": "a39b1a54950d0a549e7623a5adab6717288daee01ab9b6b5604650ef2a2a6ae2"
+        }
+      ]
+    },
+    "id": "55ad1deb764c2b8a90b2",
+    "metrics": {
+      "encode_hash_us": 2,
+      "pending_batch": 1,
+      "pending_us": 138,
+      "prepare_us": 15,
+      "processing_us": 0,
+      "upstream_total_us": 356
+    },
+    "ok": false,
+    "operations": [
+      "a59a2757b5ab30d7984fe94d2d76812a7f82b52777452858c5f5579185154b05"
+    ],
+    "principal": "owner",
+    "returned": 1,
+    "state": "result_withheld",
+    "time": 1797431698
+  },
+  {
+    "id": "a09ba3e548216a3ff0c4",
+    "ok": false,
+    "operations": [
+      "a59a2757b5ab30d7984fe94d2d76812a7f82b52777452858c5f5579185154b05"
+    ],
+    "principal": "owner",
+    "state": "pending",
+    "time": 1797431698
+  },
+  {
+    "attempted": 1,
+    "coverage": {
+      "basis": "requested calls only",
+      "complete": false,
+      "requested": 1
+    },
+    "elapsed_us": 1702,
+    "evidence": {
+      "combine_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "events": [
+        {
+          "elapsed_us": 1534,
+          "state": "unconfirmed",
+          "step": 0
+        }
+      ],
+      "join": null,
+      "plan_hash": "50c3bc185db04985161d72eafd800be425914161c2e8a563d706f54675eac11f",
+      "sources": [
+        {
+          "depends": [],
+          "grant": "91143e186c9a77ac54acf4c01146898527c14eb04678b562f1c4f5ccae1b52e4",
+          "input_hash": "6caf899d67cf6d60680d8645cc09837f8d48c4d85ba0f8a4f112428fd03c358d",
+          "operations": null,
+          "step": 0,
+          "view_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "id": "a09ba3e548216a3ff0c4",
+    "metrics": {
+      "encode_hash_us": 0,
+      "pending_batch": 1,
+      "pending_us": 53,
+      "prepare_us": 14,
+      "processing_us": 0,
+      "upstream_total_us": 1534
+    },
+    "ok": false,
+    "operations": [
+      "a59a2757b5ab30d7984fe94d2d76812a7f82b52777452858c5f5579185154b05"
+    ],
+    "principal": "owner",
+    "returned": 0,
+    "state": "outcome_unknown",
+    "time": 1797431698
+  },
+  {
+    "id": "ecb9e9d8793eb16b66fd",
+    "ok": false,
+    "operations": [
+      "a59a2757b5ab30d7984fe94d2d76812a7f82b52777452858c5f5579185154b05"
+    ],
+    "principal": "owner",
+    "state": "pending",
+    "time": 1797431698
+  },
+  {
+    "approval": "eb6debecf93d9e3fb830cbba5862398a1a3218e76218413f6c0d7b9ff29d09d7",
+    "attempted": 1,
+    "coverage": {
+      "basis": "requested calls only",
+      "complete": true,
+      "requested": 1
+    },
+    "elapsed_us": 3737,
+    "evidence": {
+      "combine_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "events": [
+        {
+          "bytes": 96,
+          "elapsed_us": 542,
+          "sha256": "ef90433be1e7cefc69d2988cafd5203ee19925ad197fd733f3471917794a8966",
+          "state": "received",
+          "step": 0
+        }
+      ],
+      "join": null,
+      "plan_hash": "e8327c078c4e093ff665819d94c86ac886575d73c7bd60444d680fa709e95c8a",
+      "sources": [
+        {
+          "depends": [],
+          "grant": "91143e186c9a77ac54acf4c01146898527c14eb04678b562f1c4f5ccae1b52e4",
+          "input_hash": "215ddd5567ca2590efd4ea109b4e56cbe591e2676fbf54a9262692c539166da6",
+          "operations": null,
+          "step": 0,
+          "view_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "id": "ecb9e9d8793eb16b66fd",
+    "metrics": {
+      "encode_hash_us": 3,
+      "pending_batch": 1,
+      "pending_us": 3063,
+      "prepare_us": 18,
+      "processing_us": 0,
+      "upstream_total_us": 542
+    },
+    "ok": true,
+    "operations": [
+      "s.read"
+    ],
+    "principal": "owner",
+    "result_bytes": 96,
+    "returned": 1,
+    "source_bytes": 96,
+    "state": "complete",
+    "strategy": "direct",
+    "time": 1797431698
+  },
+  {
+    "id": "e250a1d08bca77ba7ecb",
+    "ok": false,
+    "operations": [
+      "a59a2757b5ab30d7984fe94d2d76812a7f82b52777452858c5f5579185154b05"
+    ],
+    "principal": "owner",
+    "state": "pending",
+    "time": 1797431699
+  }
+]

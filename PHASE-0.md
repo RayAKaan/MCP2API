@@ -1,0 +1,5 @@
+# 0.4.0 qualification plan
+
+The 0.3.0 evidence establishes a 950-token menu, a 1.88 ms median on a small loopback call (0.88 ms direct), and a 227 ms median ranking 100,000 materialized rows. The first two priorities are agent-facing contract size and avoiding full JSON materialization for narrow reductions. Count checked answers, context components and actual upstream calls. Repeat tests with the archived 0.3 executable in the same environment.
+
+The release candidate targets Linux x86-64, one private profile and named principal per process, loopback HTTP, static read grants, reviewed servers and no persistent business data. Reject unsafe configuration before connecting. Require disclosure of broader modes and fail closed on authorization or journal errors. Test restart, overload, readiness, notifications, stale grants, oversized and missing data and both protocol lifecycles. Disable cross-call tool result caching, arbitrary code, unscoped persistence and unreviewed local processes. Compare full and compact modes separately. A safety or fidelity regression disqualifies an optimization. Timing and context targets are hypotheses.

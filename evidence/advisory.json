@@ -1,0 +1,14 @@
+{
+  "db_sha256": "b02806c4d2a97410dacac7cab266804b8fda124f1f472eee0cc6f56b4cf29eba",
+  "packages": 277,
+  "comparisons": 83,
+  "flags": [
+    [
+      "chrono",
+      "0.4.46",
+      "RUSTSEC-2026-0543",
+      "unmaintained",
+      []
+    ]
+  ]
+}

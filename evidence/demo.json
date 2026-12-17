@@ -1,0 +1,60 @@
+{
+  "receipt": {
+    "approval": "8294487bccacfd44d716a161fd86ce470c3244308b904ba4b44141e5eb257bad",
+    "attempted": 1,
+    "coverage": {
+      "basis": "requested calls only",
+      "complete": true,
+      "requested": 1
+    },
+    "elapsed_us": 89766,
+    "id": "35073bb3378602516132",
+    "metrics": {
+      "encode_hash_us": 1026,
+      "pending_batch": 1,
+      "pending_us": 2895,
+      "prepare_us": 50,
+      "processing_us": 57799,
+      "upstream_total_us": 27750
+    },
+    "ok": true,
+    "operations": [
+      "local.scores"
+    ],
+    "principal": "owner",
+    "result_bytes": 164,
+    "returned": 1,
+    "source_bytes": 267946,
+    "state": "complete",
+    "strategy": "project",
+    "terminal_us": 1365,
+    "time": 1797431684
+  },
+  "result": {
+    "input": 10000,
+    "matched": 10000,
+    "omitted": 9995,
+    "rows": [
+      {
+        "id": 99,
+        "score": 99
+      },
+      {
+        "id": 199,
+        "score": 99
+      },
+      {
+        "id": 299,
+        "score": 99
+      },
+      {
+        "id": 399,
+        "score": 99
+      },
+      {
+        "id": 499,
+        "score": 99
+      }
+    ]
+  }
+}

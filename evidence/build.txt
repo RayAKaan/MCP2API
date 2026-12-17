@@ -1,0 +1,37 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+v24.24.0
+Python 3.12.16
+Linux x86_64
+ldd (Debian GLIBC 2.41-12+deb13u6) 2.41
+516406963925a2101062c45c2771d45b772e556c1e0ef0b1bc60f54beac26759  target/release/mcp2api
+fc283c768a57fa81d78d13dbcb818d7bf7c83e30df7e9d822c4ebc371b1cbec0  ../v03/target/release/mcp2api
+a269c040ecfb9681958cb1ce7efade12085b11368c7bb43c5a1fae55712eabf7  ../.deps/windows/x86_64-pc-windows-gnullvm/release/mcp2api.exe
+17690672 ../v03/target/release/mcp2api
+17966664 target/release/mcp2api
+35657336 total
+../.deps/windows/x86_64-pc-windows-gnullvm/release/mcp2api.exe:     file format pei-x86-64
+	DLL Name: KERNEL32.dll
+	DLL Name: api-ms-win-core-synch-l1-2-0.dll
+	DLL Name: ws2_32.dll
+	DLL Name: api-ms-win-crt-stdio-l1-1-0.dll
+	DLL Name: api-ms-win-crt-locale-l1-1-0.dll
+	DLL Name: api-ms-win-crt-runtime-l1-1-0.dll
+	DLL Name: api-ms-win-crt-heap-l1-1-0.dll
+	DLL Name: api-ms-win-crt-private-l1-1-0.dll
+	DLL Name: api-ms-win-crt-string-l1-1-0.dll
+	DLL Name: api-ms-win-crt-math-l1-1-0.dll
+	DLL Name: bcryptprimitives.dll
+	DLL Name: ntdll.dll
+	DLL Name: api-ms-win-crt-environment-l1-1-0.dll
+	DLL Name: crypt32.dll
+	DLL Name: bcrypt.dll
+	DLL Name: ADVAPI32.dll
+	DLL Name: api-ms-win-crt-filesystem-l1-1-0.dll
+	DLL Name: api-ms-win-crt-convert-l1-1-0.dll

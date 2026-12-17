@@ -1,0 +1,306 @@
+{
+ "mcpproxy_external": [
+  {
+   "ms": 29.028628,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 50.117362,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 31.729444,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 35.291492,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 51.598206,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 38.658627,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 92.517786,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 78.904668,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 78.610237,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 117.444186,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 89.598989,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 95.349299,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 89.282218,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 159.326405,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 94.082376,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 81.330573,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 222.276748,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 52.325577,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 185.756712,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 193.100162,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 280.252572,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 213.338728,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 264.764737,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 204.273147,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 295.576089,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 189.235671,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 279.860447,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 308.593624,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 373.327028,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 298.40818,
+   "payload_bytes": 100949,
+   "answer_tokens": 67
+  }
+ ],
+ "gateway": [
+  {
+   "ms": 11.873824,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 8.767642,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 6.582976,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 12.304019,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 15.105115,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 25.800816,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 6.650241,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 26.478667,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 15.365386,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 17.802919,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 9.909191,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 26.564095,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 19.366317,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 13.750832,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 38.39509,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 24.768388,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 13.974041,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 11.666921,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 9.822188,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 16.108706,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 22.039349,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 10.01025,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 6.018456,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 12.970531,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 17.407277,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 18.933545,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 7.636595,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 33.433943,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 26.438911,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  },
+  {
+   "ms": 15.535209,
+   "payload_bytes": 305,
+   "answer_tokens": 67
+  }
+ ]
+}

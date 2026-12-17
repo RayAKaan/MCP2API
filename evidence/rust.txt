@@ -1,0 +1,70 @@
+   Compiling mcp2api v0.4.0 (/workspace/scratch/426137dacb8b/v04)
+    Finished `release` profile [optimized] target(s) in 1.10s
+     Running unittests src/lib.rs (target/release/build/mcp2api/6a3be08db118381d/out/mcp2api-6a3be08db118381d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/release/build/mcp2api/c4968bdf933fea9b/out/mcp2api-c4968bdf933fea9b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/core.rs (target/release/build/mcp2api/c6ee85a88428888b/out/core-c6ee85a88428888b)
+
+running 18 tests
+test closed_range ... ok
+test completeness ... ok
+test ambiguous ... ok
+test exact ... ok
+test keys ... ok
+test missing ... ok
+test mixed ... ok
+test multi_block ... ok
+test repeated_page ... ok
+test pipeline ... ok
+test proof ... ok
+test overflow ... ok
+test routes ... ok
+test top_tie ... ok
+test truncated ... ok
+test upstream_error ... ok
+test unknown ... ok
+test schema_base ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/engine.rs (target/release/build/mcp2api/19850f910f712d77/out/engine-19850f910f712d77)
+
+running 4 tests
+test reject_short ... ok
+test join_both_sides ... ok
+test incremental_sum ... ok
+test top_matches_sort ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/group.rs (target/release/build/mcp2api/cee97706f8f08f59/out/group-cee97706f8f08f59)
+
+running 3 tests
+test equal_totals_break_ties_by_key ... ok
+test rejects_trailing_or_incomplete_data ... ok
+test refuses_excess_groups ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/search.rs (target/release/build/mcp2api/b7b78d904ab9aefd/out/search-b7b78d904ab9aefd)
+
+running 1 test
+test search_pairs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests mcp2api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

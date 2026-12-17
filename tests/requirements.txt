@@ -1,0 +1,5 @@
+mcpo==0.0.22
+mcp==1.30.0
+tiktoken==0.14.0
+socksio==1.0.0
+httpx==0.29.0

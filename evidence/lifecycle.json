@@ -1,0 +1,416 @@
+{
+  "preview": {
+    "calls": 2,
+    "combine": {
+      "aggregate": null,
+      "descending": false,
+      "distinct": null,
+      "expect": 5,
+      "fields": null,
+      "filter": null,
+      "limit": null,
+      "pointer": null,
+      "range": null,
+      "sort": null,
+      "unique": null
+    },
+    "concurrency": 2,
+    "estimates": "recent per-server observations only, unknown on cold start",
+    "group": null,
+    "local_join": [
+      "sku",
+      "sku"
+    ],
+    "memory_budget": 16777216,
+    "reason": "independent reads overlap within measured server limits",
+    "requests": 2,
+    "steps": [
+      {
+        "bindings": {},
+        "history": {
+          "limit": 2,
+          "samples": 0
+        },
+        "id": "sales.records",
+        "processing": "view",
+        "read": true,
+        "revision": "a798f2c2e3eade9fca69aab8137a24bc7fcfee7d894ba0f78af1e50e3deaf3ce",
+        "wave": 0
+      },
+      {
+        "bindings": {},
+        "history": {
+          "limit": 2,
+          "samples": 0
+        },
+        "id": "feedback.records",
+        "processing": null,
+        "read": true,
+        "revision": "bce42a10c5b5bcbeb9e7c47874356706831b0dadf87299d90ab4169a63c4d909",
+        "wave": 0
+      }
+    ],
+    "strategy": "join"
+  },
+  "answer": {
+    "receipt": "ab1a51a3383d29b445a8",
+    "result": {
+      "input": 5,
+      "matched": 5,
+      "omitted": 0,
+      "rows": [
+        {
+          "left": {
+            "decline": 15,
+            "previous": 104,
+            "recent": 89,
+            "sku": "P4",
+            "source": "sale-4"
+          },
+          "right": {
+            "complaints": 5,
+            "sku": "P4",
+            "source": "ticket-4"
+          }
+        },
+        {
+          "left": {
+            "decline": 14,
+            "previous": 105,
+            "recent": 91,
+            "sku": "P5",
+            "source": "sale-5"
+          },
+          "right": {
+            "complaints": 6,
+            "sku": "P5",
+            "source": "ticket-5"
+          }
+        },
+        {
+          "left": {
+            "decline": 11,
+            "previous": 106,
+            "recent": 95,
+            "sku": "P6",
+            "source": "sale-6"
+          },
+          "right": {
+            "complaints": 7,
+            "sku": "P6",
+            "source": "ticket-6"
+          }
+        },
+        {
+          "left": {
+            "decline": 9,
+            "previous": 102,
+            "recent": 93,
+            "sku": "P2",
+            "source": "sale-2"
+          },
+          "right": {
+            "complaints": 3,
+            "sku": "P2",
+            "source": "ticket-2"
+          }
+        },
+        {
+          "left": {
+            "decline": 7,
+            "previous": 100,
+            "recent": 93,
+            "sku": "P0",
+            "source": "sale-0"
+          },
+          "right": {
+            "complaints": 1,
+            "sku": "P0",
+            "source": "ticket-0"
+          }
+        }
+      ]
+    }
+  },
+  "receipt": {
+    "approval": "06e7b95b9617ce332a9ea25dd2c4b97a4e351648e957a6ca048d45c0ae25f280",
+    "attempted": 2,
+    "coverage": {
+      "basis": "requested calls only",
+      "complete": true,
+      "requested": 2
+    },
+    "elapsed_us": 137932,
+    "evidence": {
+      "combine_hash": "cae79d4986f9f53a1cedcdfa0cd42b38e17291028f4c368fadfb33685c1662a5",
+      "events": [
+        {
+          "bytes": 718,
+          "elapsed_us": 136580,
+          "sha256": "2f1c397a2feb61ddb2c71d5200613303bc163720cc016870c991cac7ff670d44",
+          "state": "received",
+          "step": 0
+        },
+        {
+          "bytes": 504,
+          "elapsed_us": 136741,
+          "sha256": "6589e528377cbd151c87fde65c980b1ba258366553bca5d8b3c3c700a43e9318",
+          "state": "received",
+          "step": 1
+        },
+        {
+          "stages": [
+            {
+              "counts": {
+                "input": 8,
+                "matched": 8,
+                "source_indices": [
+                  4,
+                  5,
+                  6,
+                  2,
+                  0
+                ]
+              },
+              "step": 0
+            },
+            {
+              "join": {
+                "indexed": "left",
+                "left_rows": 5,
+                "pairs": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    6
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    4,
+                    0
+                  ]
+                ],
+                "right_rows": 8
+              }
+            },
+            {
+              "input": 5,
+              "matched": 5,
+              "source_indices": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ]
+        }
+      ],
+      "join": [
+        "sku",
+        "sku"
+      ],
+      "plan_hash": "9652524068d8903e3a890f12a67fde2485ad733093d1296bba65db8ed495f622",
+      "sources": [
+        {
+          "depends": [],
+          "grant": "a798f2c2e3eade9fca69aab8137a24bc7fcfee7d894ba0f78af1e50e3deaf3ce",
+          "input_hash": "b02c7534ebceebbef330f6c77d0f620d998697c68fe09ccef258888c82be9c9b",
+          "operations": {
+            "aggregate": null,
+            "descending": true,
+            "distinct": null,
+            "expect": 8,
+            "fields": null,
+            "filter_key": null,
+            "limit": 5,
+            "range_key": null,
+            "sort": "decline",
+            "unique": "sku"
+          },
+          "step": 0,
+          "view_hash": "3cd55e2ad92b4d6424f6035a55afdb99aa80dc4855885fd6e2e772dea768e9bb"
+        },
+        {
+          "depends": [],
+          "grant": "bce42a10c5b5bcbeb9e7c47874356706831b0dadf87299d90ab4169a63c4d909",
+          "input_hash": "2c02af4f2e4c350965532256a1429dbad76a0b782fc8f32f7221d60fb3704911",
+          "operations": null,
+          "step": 1,
+          "view_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      ]
+    },
+    "id": "ab1a51a3383d29b445a8",
+    "metrics": {
+      "encode_hash_us": 182,
+      "pending_batch": 1,
+      "pending_us": 584,
+      "prepare_us": 245,
+      "processing_us": 62,
+      "upstream_total_us": 273321
+    },
+    "ok": true,
+    "operations": [
+      "sales.records",
+      "feedback.records"
+    ],
+    "principal": "owner",
+    "result_bytes": 722,
+    "returned": 2,
+    "source_bytes": 1222,
+    "state": "complete",
+    "strategy": "join",
+    "time": 1797431722
+  },
+  "failure": {
+    "attempt": 1,
+    "complete": false,
+    "completed": [
+      0
+    ],
+    "error": "outcome_unknown [4e8b688f84edfb7d8e5c]: upstream transport failed or timed out",
+    "execution": "0a86f4e9b0549e6f40f04e37",
+    "history": [
+      {
+        "state": "running",
+        "time": 1797431722
+      },
+      {
+        "receipt": null,
+        "state": "failed",
+        "time": 1797431722
+      }
+    ],
+    "state": "failed",
+    "total": 2
+  },
+  "recovered": {
+    "attempt": 2,
+    "complete": true,
+    "completed": [
+      0,
+      1
+    ],
+    "error": null,
+    "execution": "0a86f4e9b0549e6f40f04e37",
+    "history": [
+      {
+        "state": "running",
+        "time": 1797431722
+      },
+      {
+        "receipt": null,
+        "state": "failed",
+        "time": 1797431722
+      },
+      {
+        "state": "running",
+        "time": 1797431722
+      },
+      {
+        "receipt": "9d3d7ee814634963ed25",
+        "state": "complete",
+        "time": 1797431722
+      }
+    ],
+    "state": "complete",
+    "total": 2
+  },
+  "interrupted": {
+    "attempt": 1,
+    "complete": false,
+    "completed": [
+      0
+    ],
+    "error": null,
+    "execution": "2ad5356c7d5770b3f04389da",
+    "history": [
+      {
+        "state": "running",
+        "time": 1797431722
+      }
+    ],
+    "state": "interrupted",
+    "total": 2
+  },
+  "restarted": {
+    "attempt": 2,
+    "complete": true,
+    "completed": [
+      0,
+      1
+    ],
+    "error": null,
+    "execution": "2ad5356c7d5770b3f04389da",
+    "history": [
+      {
+        "state": "running",
+        "time": 1797431722
+      },
+      {
+        "state": "interrupted",
+        "time": 1797431722
+      },
+      {
+        "state": "running",
+        "time": 1797431722
+      },
+      {
+        "receipt": "d1a1f0c12d49bd31e070",
+        "state": "complete",
+        "time": 1797431724
+      }
+    ],
+    "state": "complete",
+    "total": 2
+  },
+  "cancelled": {
+    "attempt": 1,
+    "complete": false,
+    "completed": [
+      0
+    ],
+    "error": "outcome_unknown [353337b6e90d576a87cb]: cancelled",
+    "execution": "d667689ce695d60d61e63896",
+    "history": [
+      {
+        "state": "running",
+        "time": 1797431724
+      },
+      {
+        "receipt": null,
+        "state": "cancelled",
+        "time": 1797431724
+      }
+    ],
+    "state": "cancelled",
+    "total": 2
+  },
+  "drift": {
+    "action": "review and grant current revision",
+    "affected_runs": [
+      "d667689ce695d60d61e63896",
+      "2ad5356c7d5770b3f04389da",
+      "0a86f4e9b0549e6f40f04e37"
+    ],
+    "changed": [
+      "inputSchema"
+    ],
+    "previous_required": null,
+    "required": [
+      "case"
+    ]
+  }
+}

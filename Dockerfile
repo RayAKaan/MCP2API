@@ -1,0 +1,11 @@
+FROM rust:slim-bookworm AS builder
+WORKDIR /build
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+RUN cargo build --release --locked
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /build/target/release/mcp2api /usr/local/bin/
+USER 65534:65534
+ENTRYPOINT ["mcp2api"]
+CMD ["--config","/profile/config.json","mcp"]

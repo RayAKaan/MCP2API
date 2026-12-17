@@ -1,0 +1,4 @@
+MCP2API listening on http://127.0.0.1:18381
+group parity, overflow, validation, cursor and revocation passed
+MCP2API listening on http://127.0.0.1:18381
+five fresh reads, zero repeat lists, TTL expiration and list_changed revision refusal passed

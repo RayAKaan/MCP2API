@@ -1,0 +1,477 @@
+{
+ "catalogues": [
+  {
+   "tools": 5,
+   "cold_ms": 417.9582340000252,
+   "warm_search_ms": 11.492787999941356
+  },
+  {
+   "tools": 50,
+   "cold_ms": 161.77408800001558,
+   "warm_search_ms": 19.3556220000346
+  },
+  {
+   "tools": 250,
+   "cold_ms": 210.69010200005778,
+   "warm_search_ms": 57.68412000008993
+  },
+  {
+   "tools": 1000,
+   "cold_ms": 279.0279199999759,
+   "warm_search_ms": 42.66660700000102
+  },
+  {
+   "tools": 5000,
+   "cold_ms": 651.2347760000239,
+   "warm_search_ms": 502.02708200004054
+  }
+ ],
+ "workflows": [
+  {
+   "n": 1,
+   "serial": true,
+   "ms": 16.43886499994096
+  },
+  {
+   "n": 1,
+   "serial": false,
+   "ms": 14.228284000068925
+  },
+  {
+   "n": 2,
+   "serial": true,
+   "ms": 29.716463999989173
+  },
+  {
+   "n": 2,
+   "serial": false,
+   "ms": 15.65029500000037
+  },
+  {
+   "n": 5,
+   "serial": true,
+   "ms": 71.47502500004066
+  },
+  {
+   "n": 5,
+   "serial": false,
+   "ms": 36.384322999992946
+  },
+  {
+   "n": 10,
+   "serial": true,
+   "ms": 118.47546800004238
+  },
+  {
+   "n": 10,
+   "serial": false,
+   "ms": 58.406500000046435
+  },
+  {
+   "n": 20,
+   "serial": true,
+   "ms": 650.0825659999236
+  },
+  {
+   "n": 20,
+   "serial": false,
+   "ms": 128.51478300001418
+  }
+ ],
+ "pages": [
+  {
+   "n": 100,
+   "size": 100,
+   "ms": 25.586292000070898,
+   "answer": {
+    "input": 100,
+    "matched": 100,
+    "omitted": 95,
+    "rows": [
+     {
+      "id": 80,
+      "score": 966
+     },
+     {
+      "id": 53,
+      "score": 964
+     },
+     {
+      "id": 26,
+      "score": 962
+     },
+     {
+      "id": 79,
+      "score": 929
+     },
+     {
+      "id": 52,
+      "score": 927
+     }
+    ]
+   },
+   "receipt": {
+    "approval": "570551189ff4af96cdfcd7b18f391dec4fc2d373efd305a2cb4f2e8c91ef15ae",
+    "attempted": 1,
+    "coverage": {
+     "basis": "declared page counts",
+     "complete": true,
+     "requested": 1
+    },
+    "elapsed_us": 8463,
+    "id": "c86c288c0d7b6d5aa5b9",
+    "metrics": {
+     "encode_hash_us": 12,
+     "pending_batch": 1,
+     "pending_us": 2942,
+     "prepare_us": 87,
+     "processing_us": 1898,
+     "upstream_total_us": 2883
+    },
+    "ok": true,
+    "operations": [
+     "sales.records"
+    ],
+    "principal": "owner",
+    "result_bytes": 159,
+    "returned": 1,
+    "source_bytes": 2614,
+    "state": "complete",
+    "strategy": "pages",
+    "terminal_us": 256,
+    "time": 1797431737
+   }
+  },
+  {
+   "n": 1000,
+   "size": 1000,
+   "ms": 10.73865700004717,
+   "answer": {
+    "input": 1000,
+    "matched": 1000,
+    "omitted": 995,
+    "rows": [
+     {
+      "id": 485,
+      "score": 996
+     },
+     {
+      "id": 970,
+      "score": 995
+     },
+     {
+      "id": 458,
+      "score": 994
+     },
+     {
+      "id": 943,
+      "score": 993
+     },
+     {
+      "id": 431,
+      "score": 992
+     }
+    ]
+   },
+   "receipt": {
+    "approval": "570551189ff4af96cdfcd7b18f391dec4fc2d373efd305a2cb4f2e8c91ef15ae",
+    "attempted": 1,
+    "coverage": {
+     "basis": "declared page counts",
+     "complete": true,
+     "requested": 1
+    },
+    "elapsed_us": 6148,
+    "id": "b848fcec540e323ff2cb",
+    "metrics": {
+     "encode_hash_us": 51,
+     "pending_batch": 1,
+     "pending_us": 198,
+     "prepare_us": 24,
+     "processing_us": 2361,
+     "upstream_total_us": 3457
+    },
+    "ok": true,
+    "operations": [
+     "sales.records"
+    ],
+    "principal": "owner",
+    "result_bytes": 167,
+    "returned": 1,
+    "source_bytes": 26816,
+    "state": "complete",
+    "strategy": "pages",
+    "terminal_us": 1823,
+    "time": 1797431737
+   }
+  },
+  {
+   "n": 10000,
+   "size": 10000,
+   "ms": 45.886087999974734,
+   "answer": {
+    "input": 10000,
+    "matched": 10000,
+    "omitted": 9995,
+    "rows": [
+     {
+      "id": 485,
+      "score": 996
+     },
+     {
+      "id": 1482,
+      "score": 996
+     },
+     {
+      "id": 2479,
+      "score": 996
+     },
+     {
+      "id": 3476,
+      "score": 996
+     },
+     {
+      "id": 4473,
+      "score": 996
+     }
+    ]
+   },
+   "receipt": {
+    "approval": "570551189ff4af96cdfcd7b18f391dec4fc2d373efd305a2cb4f2e8c91ef15ae",
+    "attempted": 1,
+    "coverage": {
+     "basis": "declared page counts",
+     "complete": true,
+     "requested": 1
+    },
+    "elapsed_us": 41691,
+    "id": "ae759ef0c89c15bb166b",
+    "metrics": {
+     "encode_hash_us": 928,
+     "pending_batch": 1,
+     "pending_us": 574,
+     "prepare_us": 49,
+     "processing_us": 20615,
+     "upstream_total_us": 19435
+    },
+    "ok": true,
+    "operations": [
+     "sales.records"
+    ],
+    "principal": "owner",
+    "result_bytes": 174,
+    "returned": 1,
+    "source_bytes": 277822,
+    "state": "complete",
+    "strategy": "pages",
+    "terminal_us": 727,
+    "time": 1797431737
+   }
+  },
+  {
+   "n": 100000,
+   "size": 10000,
+   "ms": 238.03860199996052,
+   "answer": {
+    "input": 100000,
+    "matched": 100000,
+    "omitted": 99995,
+    "rows": [
+     {
+      "id": 485,
+      "score": 996
+     },
+     {
+      "id": 1482,
+      "score": 996
+     },
+     {
+      "id": 2479,
+      "score": 996
+     },
+     {
+      "id": 3476,
+      "score": 996
+     },
+     {
+      "id": 4473,
+      "score": 996
+     }
+    ]
+   },
+   "receipt": {
+    "approval": "570551189ff4af96cdfcd7b18f391dec4fc2d373efd305a2cb4f2e8c91ef15ae",
+    "attempted": 10,
+    "coverage": {
+     "basis": "declared page counts",
+     "complete": true,
+     "requested": 1
+    },
+    "elapsed_us": 235341,
+    "id": "c61757e69fc1188b9286",
+    "metrics": {
+     "encode_hash_us": 8911,
+     "pending_batch": 1,
+     "pending_us": 198,
+     "prepare_us": 28,
+     "processing_us": 92450,
+     "upstream_total_us": 132586
+    },
+    "ok": true,
+    "operations": [
+     "sales.records"
+    ],
+    "principal": "owner",
+    "result_bytes": 177,
+    "returned": 10,
+    "source_bytes": 2878249,
+    "state": "complete",
+    "strategy": "pages",
+    "terminal_us": 237,
+    "time": 1797431737
+   }
+  },
+  {
+   "n": 1000000,
+   "size": 10000,
+   "ms": 6094.267201000093,
+   "answer": {
+    "input": 1000000,
+    "matched": 1000000,
+    "omitted": 999995,
+    "rows": [
+     {
+      "id": 485,
+      "score": 996
+     },
+     {
+      "id": 1482,
+      "score": 996
+     },
+     {
+      "id": 2479,
+      "score": 996
+     },
+     {
+      "id": 3476,
+      "score": 996
+     },
+     {
+      "id": 4473,
+      "score": 996
+     }
+    ]
+   },
+   "receipt": {
+    "approval": "570551189ff4af96cdfcd7b18f391dec4fc2d373efd305a2cb4f2e8c91ef15ae",
+    "attempted": 100,
+    "coverage": {
+     "basis": "declared page counts",
+     "complete": true,
+     "requested": 1
+    },
+    "elapsed_us": 6087074,
+    "id": "e41904da74c2ae01bf1c",
+    "metrics": {
+     "encode_hash_us": 171549,
+     "pending_batch": 1,
+     "pending_us": 113,
+     "prepare_us": 25,
+     "processing_us": 2417198,
+     "upstream_total_us": 3484211
+    },
+    "ok": true,
+    "operations": [
+     "sales.records"
+    ],
+    "principal": "owner",
+    "result_bytes": 180,
+    "returned": 100,
+    "source_bytes": 29782556,
+    "state": "complete",
+    "strategy": "pages",
+    "terminal_us": 1916,
+    "time": 1797431737
+   }
+  }
+ ],
+ "ten_mib": {
+  "approval": "570551189ff4af96cdfcd7b18f391dec4fc2d373efd305a2cb4f2e8c91ef15ae",
+  "attempted": 1,
+  "coverage": {
+   "basis": "requested calls only",
+   "complete": true,
+   "requested": 1
+  },
+  "elapsed_us": 551403,
+  "id": "252a0222ceb6e5c969b2",
+  "metrics": {
+   "encode_hash_us": 15471,
+   "pending_batch": 1,
+   "pending_us": 180,
+   "prepare_us": 27,
+   "processing_us": 0,
+   "upstream_total_us": 535635
+  },
+  "ok": true,
+  "operations": [
+   "sales.records"
+  ],
+  "principal": "owner",
+  "result_bytes": 10485816,
+  "returned": 1,
+  "source_bytes": 10485816,
+  "state": "complete",
+  "strategy": "direct",
+  "terminal_us": 474,
+  "time": 1797431736
+ },
+ "short_page_rejected": true,
+ "adaptive": [
+  {
+   "calls_per_sec": 17.71308944211733,
+   "failure_count": 0,
+   "inflight": 0,
+   "limit": 4,
+   "mean_bytes": 298450,
+   "mean_us": 45455,
+   "p95_us": 79704,
+   "rate_limits": 0,
+   "samples": 64,
+   "timeouts": 0
+  },
+  {
+   "calls_per_sec": 17.840783248286353,
+   "failure_count": 1,
+   "inflight": 0,
+   "limit": 2,
+   "mean_bytes": 293779,
+   "mean_us": 45178,
+   "p95_us": 79704,
+   "rate_limits": 1,
+   "samples": 64,
+   "timeouts": 0
+  },
+  {
+   "calls_per_sec": 17.211441153062303,
+   "failure_count": 1,
+   "inflight": 0,
+   "limit": 4,
+   "mean_bytes": 219058,
+   "mean_us": 37915,
+   "p95_us": 79704,
+   "rate_limits": 1,
+   "samples": 64,
+   "timeouts": 0
+  }
+ ],
+ "service_status": [
+  "VmHWM:\t   24464 kB",
+  "VmRSS:\t   24032 kB"
+ ],
+ "child_stats": {
+  "ru_utime": 5.753064,
+  "ru_stime": 2.173998,
+  "ru_maxrss": 188488
+ }
+}

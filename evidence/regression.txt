@@ -1,0 +1,42 @@
+mcp2api 0.4.0
+{}
+Offline grant and revoke passed
+{'hidden': True, 'no_env': True, 'socket_denied': True}
+{'transport': 'stdio', 'version': '2025-11-25', 'methods': ['initialize', 'notifications/initialized', 'prompts/get', 'prompts/list', 'resources/list', 'resources/read', 'tools/call', 'tools/list'], 'refused_before_dispatch': 6, 'allowed_tools_called': 1}
+{'transport': 'stdio', 'version': '2026-07-28', 'methods': ['prompts/get', 'prompts/list', 'resources/list', 'resources/read', 'server/discover', 'tools/call', 'tools/list'], 'refused_before_dispatch': 6, 'allowed_tools_called': 1}
+{'transport': 'http', 'version': '2025-11-25', 'methods': ['initialize', 'notifications/initialized', 'prompts/get', 'prompts/list', 'resources/list', 'resources/read', 'tools/call', 'tools/list'], 'refused_before_dispatch': 6, 'allowed_tools_called': 1}
+{'transport': 'http', 'version': '2026-07-28', 'methods': ['prompts/get', 'prompts/list', 'resources/list', 'resources/read', 'server/discover', 'tools/call', 'tools/list'], 'refused_before_dispatch': 6, 'allowed_tools_called': 1}
+Explicit transfer, sequential binding, cycle rejection and projection of scopes passed
+Live revocation waited for the admitted read, subsequent dispatch and receipt retrieval denied, evidence retained
+New approval permits new receipt only after operation revision changes
+All four terminal states verified, interruption leaves pending, policy lock released
+INFO:     127.0.0.1:36622 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36622 - "POST /mcp HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:36622 - "GET /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36634 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36640 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36642 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36644 - "DELETE /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36656 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "POST /mcp HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:36660 - "GET /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36668 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36670 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36668 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36684 - "DELETE /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36690 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36690 - "POST /mcp HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:36690 - "GET /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36706 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36714 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36718 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36718 - "POST /mcp HTTP/1.1" 200 OK
+Streamable HTTP server discovery, approval and square(12) = 144 passed
+HTTP, generated API, CLI, revocation, pagination, audit, schema and error checks passed
+Python client passed
+TypeScript client passed
+MCP stdio discovery and all four methods passed
+{'direct': {'tools': 250, 'tokens': 22002}, 'gateway': {'tools': 4, 'tokens': 157}}
+Discovery, concurrent top-five join, checkpoint, failure, restart, explicit resume, cancellation, revocation and schema drift passed
+False {'local': 'ready: 10'} ['local.directory_tree', 'local.get_file_info', 'local.list_allowed_directories', 'local.list_directory', 'local.list_directory_with_sizes', 'local.read_file', 'local.read_media_file', 'local.read_multiple_files', 'local.read_text_file', 'local.search_files']
+True {'local': 'ready: 10'} ['local.directory_tree', 'local.get_file_info', 'local.list_allowed_directories', 'local.list_directory', 'local.list_directory_with_sizes', 'local.read_file', 'local.read_media_file', 'local.read_multiple_files', 'local.read_text_file', 'local.search_files']

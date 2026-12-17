@@ -1,0 +1,6 @@
+[
+ ["issues.lookup","Show me bug 42 from the tracker","Pull work item 42","Open the report for issue 42"],
+ ["chat.lookup","Show message ID 42","Get post 42 from the conversation","Read the chat entry numbered 42"],
+ ["scores.top_five","Return the five highest scoring rows","Select the leading five by points","What are the top 5 scores?"],
+ ["issues.join_chat","Which unresolved bugs are mentioned in messages?","Link the chat history against open issues","Connect ticket references with conversations"]
+]

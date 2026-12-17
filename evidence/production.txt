@@ -1,0 +1,14 @@
+refused Error: use a fresh hex token of 32 random bytes or more
+refused Error: a named nonempty scope is required
+refused Error: profile and directory must be private and owned by service user
+refused Error: profile and directory must be private and owned by service user
+refused Error: unsandboxed process not allowed
+refused Error: service cannot start with missing or stale grants
+refused Error: incomplete scope or too many servers
+/health/live OK
+/health/ready OK
+/metrics OK
+/v1/tools OK
+256 checked requests, 8 clients, req/s 158.44 median, p95, p99 ms 46.93986400002359 76.58267399995111 105.15484400002606
+recovered {'admitted': 304, 'errors': 35, 'occupied': 1, 'overloaded': 1, 'uptime_seconds': 2, 'version': '0.4.0'}
+production startup, authentication, correctness, body limit, overload, restart, SIGTERM, revocation and job refusal passed

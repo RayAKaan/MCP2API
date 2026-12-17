@@ -1,0 +1,64 @@
+[
+  {
+    "transport": "stdio",
+    "version": "2025-11-25",
+    "methods": [
+      "initialize",
+      "notifications/initialized",
+      "prompts/get",
+      "prompts/list",
+      "resources/list",
+      "resources/read",
+      "tools/call",
+      "tools/list"
+    ],
+    "refused_before_dispatch": 6,
+    "allowed_tools_called": 1
+  },
+  {
+    "transport": "stdio",
+    "version": "2026-07-28",
+    "methods": [
+      "prompts/get",
+      "prompts/list",
+      "resources/list",
+      "resources/read",
+      "server/discover",
+      "tools/call",
+      "tools/list"
+    ],
+    "refused_before_dispatch": 6,
+    "allowed_tools_called": 1
+  },
+  {
+    "transport": "http",
+    "version": "2025-11-25",
+    "methods": [
+      "initialize",
+      "notifications/initialized",
+      "prompts/get",
+      "prompts/list",
+      "resources/list",
+      "resources/read",
+      "tools/call",
+      "tools/list"
+    ],
+    "refused_before_dispatch": 6,
+    "allowed_tools_called": 1
+  },
+  {
+    "transport": "http",
+    "version": "2026-07-28",
+    "methods": [
+      "prompts/get",
+      "prompts/list",
+      "resources/list",
+      "resources/read",
+      "server/discover",
+      "tools/call",
+      "tools/list"
+    ],
+    "refused_before_dispatch": 6,
+    "allowed_tools_called": 1
+  }
+]

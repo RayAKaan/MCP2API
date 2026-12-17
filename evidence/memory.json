@@ -1,0 +1,106 @@
+[
+  {
+    "materialize": true,
+    "peak_kib": 73392,
+    "metrics": {
+      "encode_hash_us": 12559,
+      "pending_batch": 1,
+      "pending_us": 464,
+      "prepare_us": 20,
+      "processing_us": 122625,
+      "upstream_total_us": 441437
+    },
+    "source_bytes": 5647578
+  },
+  {
+    "materialize": true,
+    "peak_kib": 73472,
+    "metrics": {
+      "encode_hash_us": 9794,
+      "pending_batch": 1,
+      "pending_us": 251,
+      "prepare_us": 40,
+      "processing_us": 100818,
+      "upstream_total_us": 136740
+    },
+    "source_bytes": 5647578
+  },
+  {
+    "materialize": true,
+    "peak_kib": 73572,
+    "metrics": {
+      "encode_hash_us": 14368,
+      "pending_batch": 1,
+      "pending_us": 210,
+      "prepare_us": 20,
+      "processing_us": 112027,
+      "upstream_total_us": 143955
+    },
+    "source_bytes": 5647578
+  },
+  {
+    "materialize": false,
+    "peak_kib": 44304,
+    "metrics": {
+      "encode_hash_us": 11869,
+      "pending_batch": 1,
+      "pending_us": 212,
+      "prepare_us": 17,
+      "processing_us": 37411,
+      "upstream_total_us": 135649
+    },
+    "source_bytes": 5647578
+  },
+  {
+    "materialize": true,
+    "peak_kib": 79000,
+    "metrics": {
+      "encode_hash_us": 12635,
+      "pending_batch": 1,
+      "pending_us": 115,
+      "prepare_us": 21,
+      "processing_us": 90495,
+      "upstream_total_us": 119719
+    },
+    "source_bytes": 5647578
+  },
+  {
+    "materialize": false,
+    "peak_kib": 44564,
+    "metrics": {
+      "encode_hash_us": 13188,
+      "pending_batch": 1,
+      "pending_us": 172,
+      "prepare_us": 18,
+      "processing_us": 34090,
+      "upstream_total_us": 148414
+    },
+    "source_bytes": 5647578
+  },
+  {
+    "materialize": false,
+    "peak_kib": 44348,
+    "metrics": {
+      "encode_hash_us": 18214,
+      "pending_batch": 1,
+      "pending_us": 262,
+      "prepare_us": 15,
+      "processing_us": 39382,
+      "upstream_total_us": 132190
+    },
+    "source_bytes": 5647578
+  },
+  {
+    "materialize": false,
+    "peak_kib": 44392,
+    "metrics": {
+      "encode_hash_us": 10403,
+      "pending_batch": 1,
+      "pending_us": 1341,
+      "prepare_us": 148,
+      "processing_us": 33160,
+      "upstream_total_us": 175436
+    },
+    "source_bytes": 5647578
+  }
+]

@@ -1,0 +1,490 @@
+{
+ "native": [
+  {
+   "ms": 11.618861,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.476579,
+   "result_tokens": 332
+  },
+  {
+   "ms": 11.989626,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.492131,
+   "result_tokens": 332
+  },
+  {
+   "ms": 15.421161,
+   "result_tokens": 332
+  },
+  {
+   "ms": 17.010124,
+   "result_tokens": 332
+  },
+  {
+   "ms": 13.355856,
+   "result_tokens": 332
+  },
+  {
+   "ms": 13.346172,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.109341,
+   "result_tokens": 332
+  },
+  {
+   "ms": 11.888548,
+   "result_tokens": 332
+  },
+  {
+   "ms": 11.751966,
+   "result_tokens": 332
+  },
+  {
+   "ms": 13.557954,
+   "result_tokens": 332
+  },
+  {
+   "ms": 11.66397,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.147898,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.507602,
+   "result_tokens": 332
+  },
+  {
+   "ms": 14.12609,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.422238,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.603591,
+   "result_tokens": 332
+  },
+  {
+   "ms": 11.952225,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.231874,
+   "result_tokens": 332
+  },
+  {
+   "ms": 13.310336,
+   "result_tokens": 332
+  },
+  {
+   "ms": 13.899052,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.610054,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.027254,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.571289,
+   "result_tokens": 332
+  },
+  {
+   "ms": 11.766994,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.250654,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.224971,
+   "result_tokens": 332
+  },
+  {
+   "ms": 13.07766,
+   "result_tokens": 332
+  },
+  {
+   "ms": 12.043912,
+   "result_tokens": 332
+  }
+ ],
+ "serial": [
+  {
+   "ms": 24.466327,
+   "result_tokens": 264
+  },
+  {
+   "ms": 24.024823,
+   "result_tokens": 263
+  },
+  {
+   "ms": 24.702607,
+   "result_tokens": 264
+  },
+  {
+   "ms": 25.026063,
+   "result_tokens": 262
+  },
+  {
+   "ms": 24.01046,
+   "result_tokens": 263
+  },
+  {
+   "ms": 24.204588,
+   "result_tokens": 263
+  },
+  {
+   "ms": 28.532164,
+   "result_tokens": 263
+  },
+  {
+   "ms": 27.158104,
+   "result_tokens": 265
+  },
+  {
+   "ms": 24.741273,
+   "result_tokens": 264
+  },
+  {
+   "ms": 27.215358,
+   "result_tokens": 262
+  },
+  {
+   "ms": 23.758803,
+   "result_tokens": 263
+  },
+  {
+   "ms": 23.908598,
+   "result_tokens": 263
+  },
+  {
+   "ms": 25.288344,
+   "result_tokens": 263
+  },
+  {
+   "ms": 24.304821,
+   "result_tokens": 263
+  },
+  {
+   "ms": 26.410177,
+   "result_tokens": 264
+  },
+  {
+   "ms": 27.929255,
+   "result_tokens": 263
+  },
+  {
+   "ms": 26.64518,
+   "result_tokens": 266
+  },
+  {
+   "ms": 25.567977,
+   "result_tokens": 265
+  },
+  {
+   "ms": 24.535323,
+   "result_tokens": 262
+  },
+  {
+   "ms": 24.581862,
+   "result_tokens": 266
+  },
+  {
+   "ms": 24.755025,
+   "result_tokens": 263
+  },
+  {
+   "ms": 24.654391,
+   "result_tokens": 262
+  },
+  {
+   "ms": 25.082628,
+   "result_tokens": 264
+  },
+  {
+   "ms": 24.934681,
+   "result_tokens": 261
+  },
+  {
+   "ms": 23.969062,
+   "result_tokens": 264
+  },
+  {
+   "ms": 24.53307,
+   "result_tokens": 264
+  },
+  {
+   "ms": 24.371375,
+   "result_tokens": 262
+  },
+  {
+   "ms": 23.406182,
+   "result_tokens": 260
+  },
+  {
+   "ms": 23.497137,
+   "result_tokens": 263
+  },
+  {
+   "ms": 24.203264,
+   "result_tokens": 261
+  }
+ ],
+ "v03": [
+  {
+   "ms": 15.911247,
+   "result_tokens": 263
+  },
+  {
+   "ms": 14.14804,
+   "result_tokens": 264
+  },
+  {
+   "ms": 12.956989,
+   "result_tokens": 263
+  },
+  {
+   "ms": 13.650318,
+   "result_tokens": 267
+  },
+  {
+   "ms": 16.624207,
+   "result_tokens": 265
+  },
+  {
+   "ms": 14.255741,
+   "result_tokens": 265
+  },
+  {
+   "ms": 13.524537,
+   "result_tokens": 264
+  },
+  {
+   "ms": 14.635329,
+   "result_tokens": 265
+  },
+  {
+   "ms": 13.608622,
+   "result_tokens": 262
+  },
+  {
+   "ms": 15.543762,
+   "result_tokens": 263
+  },
+  {
+   "ms": 13.23327,
+   "result_tokens": 266
+  },
+  {
+   "ms": 12.703838,
+   "result_tokens": 262
+  },
+  {
+   "ms": 14.396538,
+   "result_tokens": 264
+  },
+  {
+   "ms": 12.815571,
+   "result_tokens": 265
+  },
+  {
+   "ms": 13.139472,
+   "result_tokens": 262
+  },
+  {
+   "ms": 13.417013,
+   "result_tokens": 262
+  },
+  {
+   "ms": 15.816068,
+   "result_tokens": 266
+  },
+  {
+   "ms": 13.146628,
+   "result_tokens": 263
+  },
+  {
+   "ms": 13.445885,
+   "result_tokens": 264
+  },
+  {
+   "ms": 15.438351,
+   "result_tokens": 264
+  },
+  {
+   "ms": 14.261164,
+   "result_tokens": 262
+  },
+  {
+   "ms": 14.433358,
+   "result_tokens": 266
+  },
+  {
+   "ms": 15.226544,
+   "result_tokens": 265
+  },
+  {
+   "ms": 14.342657,
+   "result_tokens": 265
+  },
+  {
+   "ms": 14.056624,
+   "result_tokens": 266
+  },
+  {
+   "ms": 12.380632,
+   "result_tokens": 263
+  },
+  {
+   "ms": 13.842959,
+   "result_tokens": 263
+  },
+  {
+   "ms": 13.147891,
+   "result_tokens": 261
+  },
+  {
+   "ms": 13.541869,
+   "result_tokens": 261
+  },
+  {
+   "ms": 14.010583,
+   "result_tokens": 263
+  }
+ ],
+ "v04": [
+  {
+   "ms": 13.497813,
+   "result_tokens": 264
+  },
+  {
+   "ms": 13.629592,
+   "result_tokens": 264
+  },
+  {
+   "ms": 14.511599,
+   "result_tokens": 262
+  },
+  {
+   "ms": 15.024796,
+   "result_tokens": 265
+  },
+  {
+   "ms": 15.409284,
+   "result_tokens": 262
+  },
+  {
+   "ms": 13.996847,
+   "result_tokens": 265
+  },
+  {
+   "ms": 13.396778,
+   "result_tokens": 262
+  },
+  {
+   "ms": 13.946808,
+   "result_tokens": 263
+  },
+  {
+   "ms": 13.607782,
+   "result_tokens": 263
+  },
+  {
+   "ms": 14.165395,
+   "result_tokens": 268
+  },
+  {
+   "ms": 13.017652,
+   "result_tokens": 263
+  },
+  {
+   "ms": 12.976019,
+   "result_tokens": 261
+  },
+  {
+   "ms": 12.65737,
+   "result_tokens": 264
+  },
+  {
+   "ms": 13.582236,
+   "result_tokens": 266
+  },
+  {
+   "ms": 12.716413,
+   "result_tokens": 263
+  },
+  {
+   "ms": 12.805591,
+   "result_tokens": 266
+  },
+  {
+   "ms": 14.847404,
+   "result_tokens": 265
+  },
+  {
+   "ms": 13.482427,
+   "result_tokens": 264
+  },
+  {
+   "ms": 18.317871,
+   "result_tokens": 262
+  },
+  {
+   "ms": 13.651038,
+   "result_tokens": 263
+  },
+  {
+   "ms": 13.519005,
+   "result_tokens": 264
+  },
+  {
+   "ms": 13.657638,
+   "result_tokens": 262
+  },
+  {
+   "ms": 13.152279,
+   "result_tokens": 266
+  },
+  {
+   "ms": 15.958035,
+   "result_tokens": 264
+  },
+  {
+   "ms": 14.462533,
+   "result_tokens": 263
+  },
+  {
+   "ms": 12.663706,
+   "result_tokens": 265
+  },
+  {
+   "ms": 15.210486,
+   "result_tokens": 264
+  },
+  {
+   "ms": 17.118659,
+   "result_tokens": 264
+  },
+  {
+   "ms": 13.100922,
+   "result_tokens": 262
+  },
+  {
+   "ms": 13.228725,
+   "result_tokens": 264
+  }
+ ]
+}

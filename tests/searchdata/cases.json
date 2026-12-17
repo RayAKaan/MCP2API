@@ -1,0 +1,6 @@
+[
+ ["issues.lookup", "Look up issue 42 by ID.", "Find the issue numbered 42.", "Retrieve ticket 42."],
+ ["chat.lookup","Look up chat message 42 by ID.", "Find message 42 in chat.", "Retrieve discussion entry 42."],
+ ["scores.top_five","Give the top five scores.", "List the five highest scores.", "Rank the best 5 results."],
+ ["issues.join_chat","Join issues with chat mentions.", "Match open issues to chat discussions.", "Which tickets were discussed by the team?"]
+]

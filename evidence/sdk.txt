@@ -1,0 +1,5 @@
+MCP2API listening on http://127.0.0.1:18344
+HTTP, generated API, CLI, revocation, pagination, audit, schema and error checks passed
+Python client passed
+TypeScript client passed
+MCP stdio discovery and all four methods passed
