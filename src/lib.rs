@@ -366,7 +366,7 @@ impl Engine {
                 && old
                     .entries
                     .values()
-                    .all(|e| !e.client.is_closed() && e.epoch == e.client.service().epoch())
+                    .all(|e| !e.client.is_closed() && !e.client.is_transport_closed() && e.epoch == e.client.service().epoch())
             {
                 return Ok(());
             }
@@ -374,7 +374,7 @@ impl Engine {
                 let existing = if old.source == reg.source {
                     old.entries
                         .values()
-                        .find(|e| e.server == n && !e.client.is_closed())
+                        .find(|e| e.server == n && !e.client.is_closed() && !e.client.is_transport_closed())
                         .map(|e| e.client.clone())
                 } else {
                     None
@@ -403,8 +403,16 @@ impl Engine {
                     reg.health.insert(n, format!("ready: {}", entries.len()));
                     reg.entries.extend(entries);
                 }
-                _ => {
-                    reg.health.insert(n, "unavailable or invalid schema".into());
+                Ok(Err(err)) => {
+                    let msg = err.to_string();
+                    let mut msg = msg.chars().take(160).collect::<String>();
+                    if msg.to_lowercase().contains("tool budget exceeded") {
+                        msg = "tool budget exceeded (max 10000)".to_string();
+                    }
+                    reg.health.insert(n, format!("unavailable: {msg}"));
+                }
+                Err(_) => {
+                    reg.health.insert(n, "unavailable: discovery timed out after 12s".into());
                 }
             }
         }

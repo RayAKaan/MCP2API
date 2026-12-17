@@ -5,12 +5,23 @@ pub fn child(bin: &str, s: &Server) -> Result<(Command, Option<tempfile::NamedTe
     if s.trusted_local {
         let mut c = Command::new(bin);
         c.env_clear().args(&s.args);
-        for k in std::iter::once("PATH").chain(s.env.iter().map(String::as_str)) {
+        let mut keys: Vec<String> = std::iter::once("PATH".to_string())
+            .chain(s.env.iter().cloned())
+            .collect();
+        if cfg!(windows) {
+            for k in ["SystemRoot", "WINDIR", "ComSpec", "SystemDrive", "TEMP", "TMP"] {
+                if std::env::var_os(k).is_some() && !keys.iter().any(|x| x.eq_ignore_ascii_case(k)) {
+                    keys.push(k.to_string());
+                }
+            }
+        }
+        for k in keys {
             ensure!(
                 !k.eq_ignore_ascii_case("MCP2API_TOKEN"),
                 "reserved variable"
             );
-            c.env(k, std::env::var_os(k).context("server variable missing")?);
+            let val = std::env::var_os(&k).with_context(|| format!("server variable missing: {k}"))?;
+            c.env(&k, val);
         }
         return Ok((c, None));
     }
