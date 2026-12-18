@@ -1,0 +1,11 @@
+﻿# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: RayAKaan.MCP2API
+PackageVersion: 0.5.0
+PackageLocale: en-US
+Publisher: RayAKaan
+PackageName: MCP2API
+License: MIT
+ShortDescription: Local MCP tool gateway with verified result projections
+PackageUrl: https://github.com/RayAKaan/MCP2API
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
