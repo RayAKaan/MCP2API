@@ -2,7 +2,7 @@
 name = "mcp2api"
 version = "0.5.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.89"
 license = "MIT"
 description = "Local MCP tool gateway with verified result projections"
 repository = "https://github.com/RayAKaan/MCP2API"

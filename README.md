@@ -10,13 +10,22 @@ cargo install --path . --locked
 
 Prebuilt binaries/packages are release artifacts when published. Do not assume a package name is available until the corresponding release is published.
 
-## Quick start
+## Quick start (installed binary, no Rust source required)
 
 ```bash
 mcp2api init --config mcp2api.json
-mcp2api connect --config mcp2api.json demo -- cargo run --quiet -- sample-server
+mcp2api connect --config mcp2api.json demo --trusted-local -- mcp2api sample-server
 mcp2api check --config mcp2api.json
-mcp2api --config mcp2api.json mcp
+# grant the reviewed revision shown by `list`, then call
+mcp2api list --config mcp2api.json
+mcp2api grant --config mcp2api.json demo.scores <REVISION_FROM_LIST>
+mcp2api call --config mcp2api.json demo.scores '{}'
+```
+
+Run as an MCP stdio server for an agent:
+
+```bash
+mcp2api --config /absolute/path/mcp2api.json mcp
 ```
 
 For agent config generation (dry-run by default):
