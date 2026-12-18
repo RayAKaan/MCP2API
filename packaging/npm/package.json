@@ -1,0 +1,12 @@
+﻿{
+  "name": "mcp2api",
+  "version": "0.5.0",
+  "description": "Local MCP tool gateway (native Rust binary wrapper)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/RayAKaan/MCP2API.git" },
+  "bin": { "mcp2api": "bin/mcp2api.js" },
+  "files": ["bin/", "README.md"],
+  "os": ["win32","linux","darwin"],
+  "cpu": ["x64","arm64"],
+  "engines": { "node": ">=18" }
+}

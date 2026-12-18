@@ -1,24 +1,51 @@
-[package]
-name="mcp2api"
-version="0.5.0"
-edition="2024"
-license="MIT"
-description="Local MCP tool gateway with verified result projections"
+﻿[package]
+name = "mcp2api"
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "Local MCP tool gateway with verified result projections"
+repository = "https://github.com/RayAKaan/MCP2API"
+homepage = "https://github.com/RayAKaan/MCP2API"
+readme = "README.md"
+keywords = ["mcp", "gateway", "cli", "tools", "llm"]
+categories = ["command-line-utilities", "development-tools"]
+exclude = [
+  ".github/**",
+  "deploy/**",
+  "evidence/**",
+  "examples/**",
+  "packaging/**",
+  "sdk/**",
+  "tests/**",
+  "*.exe",
+  "*.zip",
+  "config.json",
+  "mcp2api",
+  "MCP2API-0.4.0-Report.md",
+  "PHASE-0.md",
+  "SHA256SUMS.txt",
+  "THIRD-PARTY.txt",
+]
+
 [dependencies]
-rmcp={version="=3.15.0",features=["client","server","transport-child-process","transport-streamable-http-client-reqwest","transport-io"]}
-tokio={version="1",features=["full"]}
-axum="0.8"
-serde={version="1",features=["derive"]}
-serde_json="1"
-sha2="0.10"
-clap={version="4",features=["derive"]}
-anyhow="1"
-futures="0.3"
-jsonschema={version="0.37",default-features=false}
-subtle="2"
-tempfile="3"
-reqwest={version="0.13",default-features=false,features=["rustls-no-provider"]}
-rustls={version="0.23",default-features=false,features=["ring","std","tls12"]}
+rmcp = { version = "=3.15.0", features = ["client", "server", "transport-child-process", "transport-streamable-http-client-reqwest", "transport-io"] }
+tokio = { version = "1", features = ["full"] }
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
+futures = "0.3"
+jsonschema = { version = "0.37", default-features = false }
+subtle = "2"
+tempfile = "3"
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
 [profile.release]
-opt-level=2
-strip=true
+opt-level = 2
+strip = true
+lto = "thin"
+codegen-units = 1

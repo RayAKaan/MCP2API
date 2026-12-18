@@ -1,6 +1,15 @@
-/target/
+﻿/target/
 __pycache__/
 *.receipts.jsonl
 *.receipts.previous
 .env
 config.json
+*.exe
+*.zip
+*.tar.gz
+*.tgz
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
