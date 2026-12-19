@@ -1,16 +1,14 @@
-﻿[allowlist]
-description = "Allow documented MCP2API_TOKEN placeholders/examples; no real secrets."
+[allowlist]
+description = "Documented placeholders/examples only; no real credentials."
 regexes = [
-  '''MCP2API_TOKEN="\$\(openssl rand -hex 32\)"''',
   '''MCP2API_TOKEN=<32\+ visible ASCII chars>''',
-  '''printf \"MCP2API_TOKEN=%s\\n\"''',
   '''export MCP2API_TOKEN="\$\(openssl rand -hex 32\)"''',
-  '''Authorization Bearer''',
+  '''printf "MCP2API_TOKEN=%s\\n" "\$key" > /etc/mcp2api/service\.env''',
+  '''MCP2API_TOKEN="\$\(openssl rand -hex 32\)"''',
   '''Bearer wrong''',
 ]
 paths = [
-  '''README.md''',
-  '''deploy/OPERATIONS.md''',
-  '''tests/production.py''',
-  '''docs/''',
+  '''^README\.md$''',
+  '''^deploy/OPERATIONS\.md$''',
+  '''^tests/production\.py$''',
 ]

@@ -1,30 +1,34 @@
 ﻿name: verify
 on:
   workflow_dispatch:
-  push:
-    branches: [verify/*]
+    inputs:
+      release_run_id:
+        description: "GitHub Actions run id for release artifacts to verify"
+        required: true
+        default: "50519207990"
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   cargo-audit-deny:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-audit@0.22.1,cargo-deny@0.19.0
       - run: cargo audit
-      - run: cargo deny --version
-      - run: |
+      - name: deny
+        run: |
           cat > deny.toml <<'TOML'
           [advisories]
           version = 2
           [licenses]
           version = 2
-          allow = ["MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","Unicode-3.0","Zlib","MPL-2.0","OpenSSL","CDLA-Permissive-2.0"]
+          allow = ["MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","Unicode-3.0","Zlib","MPL-2.0","OpenSSL","CDLA-Permissive-2.0","MIT-0"]
           confidence-threshold = 0.8
           [bans]
           multiple-versions = "warn"
@@ -33,32 +37,34 @@ jobs:
           unknown-registry = "deny"
           unknown-git = "deny"
           TOML
-      - run: cargo deny check licenses bans sources || true
+          cargo deny check licenses bans sources
 
   gitleaks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_ENABLE_COMMENTS: "false"
 
   sbom:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: anchore/sbom-action@v0
         with:
           path: .
           artifact-name: mcp2api-source-sbom.spdx.json
 
-  docker-verify:
+  docker-build-smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
@@ -70,29 +76,35 @@ jobs:
           set -euxo pipefail
           docker run --rm mcp2api:verify --version
           docker run --rm mcp2api:verify --help >/tmp/help.txt
-          docker run --rm --entrypoint /bin/sh mcp2api:verify -lc 'id; ls -la /usr/local/bin/mcp2api'
+          docker run --rm --entrypoint /bin/sh mcp2api:verify -lc 'id -u; id -un'
+          test "$(docker run --rm --entrypoint /bin/sh mcp2api:verify -lc 'id -u')" != "0"
           python3 - <<'PY'
-          import json, subprocess
+          import json, subprocess, sys
           p=subprocess.Popen(['docker','run','--rm','-i','--entrypoint','mcp2api','mcp2api:verify','mcp'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
           def send(obj):
             p.stdin.write(json.dumps(obj)+'\n'); p.stdin.flush()
-          def recv():
-            line=p.stdout.readline(); return json.loads(line) if line else None
+          def recv(timeout=10):
+            line=p.stdout.readline()
+            assert line, 'no response'
+            return json.loads(line)
           send({'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'ci','version':'1'}}})
-          print(recv())
+          r=recv(); assert r.get('id')==1; assert 'result' in r; assert 'error' not in r
           send({'jsonrpc':'2.0','method':'notifications/initialized','params':{}})
           send({'jsonrpc':'2.0','id':2,'method':'tools/list','params':{}})
-          print(recv())
+          r=recv(); assert r.get('id')==2; tools=[t['name'] for t in r['result']['tools']]
+          assert 'search' in tools and 'inspect' in tools and 'call' in tools and 'run' in tools
           p.terminate(); p.wait(timeout=5)
+          print('docker-mcp-smoke-ok')
           PY
-      - name: trivy
-        uses: aquasecurity/trivy-action@0.24.0
+      - name: trivy scan
+        uses: aquasecurity/trivy-action@0.35.0
         with:
           image-ref: mcp2api:verify
           format: table
-          exit-code: '0'
+          exit-code: '1'
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
+          ignore-unfixed: true
 
   crate-install:
     runs-on: ${{ matrix.os }}
@@ -101,7 +113,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.89.0
       - uses: Swatinem/rust-cache@v2
       - name: package and install
@@ -109,6 +121,7 @@ jobs:
         run: |
           set -euxo pipefail
           cargo package --locked
+          rm -rf /tmp/crate /tmp/mcp2api-root
           mkdir -p /tmp/crate
           tar -xf target/package/mcp2api-0.5.0.crate -C /tmp/crate
           cargo install --path /tmp/crate/mcp2api-0.5.0 --locked --root /tmp/mcp2api-root --force
@@ -135,28 +148,41 @@ jobs:
         include:
           - os: ubuntu-latest
             artifact: mcp2api-x86_64-unknown-linux-gnu
-            file: mcp2api-0.5.0-x86_64-unknown-linux-gnu.tar.gz
+            archive: mcp2api-0.5.0-x86_64-unknown-linux-gnu.tar.gz
+            bin: mcp2api-0.5.0-x86_64-unknown-linux-gnu/mcp2api
           - os: windows-latest
             artifact: mcp2api-x86_64-pc-windows-msvc
-            file: mcp2api-0.5.0-x86_64-pc-windows-msvc.zip
+            archive: mcp2api-0.5.0-x86_64-pc-windows-msvc.zip
+            bin: mcp2api-0.5.0-x86_64-pc-windows-msvc/mcp2api.exe
           - os: macos-latest
             artifact: mcp2api-x86_64-apple-darwin
-            file: mcp2api-0.5.0-x86_64-apple-darwin.tar.gz
+            archive: mcp2api-0.5.0-x86_64-apple-darwin.tar.gz
+            bin: mcp2api-0.5.0-x86_64-apple-darwin/mcp2api
+          - os: macos-latest
+            artifact: mcp2api-aarch64-apple-darwin
+            archive: mcp2api-0.5.0-aarch64-apple-darwin.tar.gz
+            bin: mcp2api-0.5.0-aarch64-apple-darwin/mcp2api
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: ${{ matrix.artifact }}
-          run-id: 50519207990
+          run-id: ${{ inputs.release_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: dist
       - name: extract and smoke
         shell: bash
         run: |
           set -euxo pipefail
+          mkdir -p extract
           cd dist
-          ls -R
-          if [[ "${{ matrix.file }}" == *.zip ]]; then 7z x "${{ matrix.file }}"; else tar -xzf "${{ matrix.file }}"; fi
-          BIN=$(find . -type f \( -name mcp2api -o -name mcp2api.exe \) | head -n1)
+          ls -la
+          test -f "${{ matrix.archive }}"
+          test -f SHA256SUMS.txt
+          if command -v sha256sum >/dev/null; then grep " ${{ matrix.archive }}" SHA256SUMS.txt | sha256sum -c -; else grep " ${{ matrix.archive }}" SHA256SUMS.txt | shasum -a 256 -c -; fi
+          if [[ "${{ matrix.archive }}" == *.zip ]]; then 7z x -y "-o../extract" "${{ matrix.archive }}"; else tar -xzf "${{ matrix.archive }}" -C ../extract; fi
+          cd ../extract
+          BIN="${{ matrix.bin }}"
+          test -f "$BIN"
           chmod +x "$BIN" || true
           "$BIN" --version
           "$BIN" --help >/dev/null
