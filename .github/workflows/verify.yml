@@ -78,24 +78,92 @@ jobs:
           docker run --rm mcp2api:verify --help >/tmp/help.txt
           docker run --rm --entrypoint /bin/sh mcp2api:verify -lc 'id -u; id -un'
           test "$(docker run --rm --entrypoint /bin/sh mcp2api:verify -lc 'id -u')" != "0"
+          VOL=mcp2api-verify-data
+          docker volume create "$VOL"
+          docker run --rm -u 0 -v "$VOL:/data" --entrypoint /bin/sh mcp2api:verify -lc 'chown 10001:10001 /data && ls -ld /data'
+          docker run --rm -v "$VOL:/data" mcp2api:verify init --config /data/cfg.json
+          docker run --rm -v "$VOL:/data" mcp2api:verify connect --config /data/cfg.json demo --trusted-local -- mcp2api sample-server
+          docker run --rm -v "$VOL:/data" mcp2api:verify list --config /data/cfg.json > /tmp/list.json
           python - <<'PY'
-          import json, subprocess, sys
-          p=subprocess.Popen(['docker','run','--rm','-i','--entrypoint','mcp2api','mcp2api:verify','mcp'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+          import json, subprocess, time, queue, threading, os
+          d=json.load(open('/tmp/list.json'))
+          ops=d['operations']
+          assert ops and ops[0]['id']=='demo.scores', ops
+          rev=ops[0]['revision']
+          assert isinstance(rev,str) and len(rev)>10, rev
+          open('/tmp/rev.txt','w').write(rev)
+          print('rev-ok')
+          # grant using host-side python (no python in container)
+          rev=open('/tmp/rev.txt').read().strip()
+          cmd=['docker','run','--rm','-i','-v','mcp2api-verify-data:/data','--entrypoint','mcp2api','mcp2api:verify','--config','/data/cfg.json','mcp']
+          p=subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+          q=queue.Queue()
+          def reader():
+            for line in p.stdout:
+              q.put(line)
+            q.put(None)
+          threading.Thread(target=reader, daemon=True).start()
           def send(obj):
+            assert p.poll() is None, f'process exited early: {p.returncode} stderr={(p.stderr.read() or "")[:800]}'
             p.stdin.write(json.dumps(obj)+'\n'); p.stdin.flush()
-          def recv(timeout=10):
-            line=p.stdout.readline()
-            assert line, 'no response'
+          def recv(timeout=20):
+            try:
+              line=q.get(timeout=timeout)
+            except queue.Empty:
+              err=(p.stderr.read() or '')[:800]
+              raise AssertionError(f'timeout waiting response; exit={p.poll()} stderr={err}')
+            assert line is not None, f'eof; exit={p.poll()} stderr={(p.stderr.read() or "")[:800]}'
             return json.loads(line)
           send({'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'ci','version':'1'}}})
-          r=recv(); assert r.get('id')==1; assert 'result' in r; assert 'error' not in r
+          r=recv(); assert r.get('id')==1 and 'result' in r and 'error' not in r, r
           send({'jsonrpc':'2.0','method':'notifications/initialized','params':{}})
           send({'jsonrpc':'2.0','id':2,'method':'tools/list','params':{}})
-          r=recv(); assert r.get('id')==2; tools=[t['name'] for t in r['result']['tools']]
-          assert 'search' in tools and 'inspect' in tools and 'call' in tools and 'run' in tools
-          p.terminate(); p.wait(timeout=5)
-          print('docker-mcp-smoke-ok')
+          r=recv(); assert r.get('id')==2 and 'result' in r, r
+          tools=[t['name'] for t in r['result'].get('tools',[])]
+          assert {'search','inspect','call','run'}.issubset(set(tools)), tools
+          # grant via CLI in container (no MCP grant tool); then call authorized op over MCP
+          p.terminate()
+          try: p.wait(timeout=5)
+          except Exception: p.kill(); p.wait(timeout=5)
+          print('mcp-init-list-ok')
           PY
+          REV=$(cat /tmp/rev.txt)
+          docker run --rm -v "$VOL:/data" mcp2api:verify grant --config /data/cfg.json demo.scores "$REV"
+          python - <<'PY'
+          import json, subprocess, queue, threading, os
+          rev=open('/tmp/rev.txt').read().strip()
+          cmd=['docker','run','--rm','-i','-v','mcp2api-verify-data:/data','--entrypoint','mcp2api','mcp2api:verify','--config','/data/cfg.json','mcp']
+          p=subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+          q=queue.Queue()
+          def reader():
+            for line in p.stdout: q.put(line)
+            q.put(None)
+          threading.Thread(target=reader, daemon=True).start()
+          def send(obj):
+            assert p.poll() is None, f'process exited early: {p.returncode} stderr={(p.stderr.read() or "")[:800]}'
+            p.stdin.write(json.dumps(obj)+'\n'); p.stdin.flush()
+          def recv(timeout=30):
+            try: line=q.get(timeout=timeout)
+            except queue.Empty:
+              err=(p.stderr.read() or '')[:800]
+              raise AssertionError(f'timeout waiting response; exit={p.poll()} stderr={err}')
+            assert line is not None, f'eof; exit={p.poll()} stderr={(p.stderr.read() or "")[:800]}'
+            return json.loads(line)
+          send({'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'ci','version':'1'}}})
+          r=recv(); assert r.get('id')==1 and 'result' in r and 'error' not in r, r
+          send({'jsonrpc':'2.0','method':'notifications/initialized','params':{}})
+          send({'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'call','arguments':{'id':'demo.scores','args':{},'compact':True}}})
+          r=recv(timeout=30); assert r.get('id')==3 and 'result' in r and r['result'].get('isError') is not True, r
+          content=r['result'].get('content',[]); assert content, r
+          text=content[0].get('text','')
+          parsed=json.loads(text)
+          assert ('result' in parsed) or ('receipt' in parsed), parsed
+          print('docker-mcp-authorized-call-ok')
+          p.terminate()
+          try: p.wait(timeout=5)
+          except Exception: p.kill(); p.wait(timeout=5)
+          PY
+          docker volume rm "$VOL" 
       - name: trivy scan
         uses: aquasecurity/trivy-action@0.35.0
         with:
@@ -133,12 +201,34 @@ jobs:
           set -euxo pipefail
           BIN=/tmp/mcp2api-root/bin/mcp2api
           TMP=$(mktemp -d)
-          "$BIN" init --config "$TMP/cfg.json"
-          "$BIN" connect --config "$TMP/cfg.json" demo --trusted-local -- "$BIN" sample-server
-          "$BIN" list --config "$TMP/cfg.json" > "$TMP/list.json"
-          REV=$(python -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])" 2>/dev/null || REV=$(python3 -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])"))
-          "$BIN" grant --config "$TMP/cfg.json" demo.scores "$REV"
-          "$BIN" call --config "$TMP/cfg.json" demo.scores '{}'
+          export BIN TMP
+          python - <<'PY'
+          import json, os, subprocess, sys, pathlib
+          binp=os.environ['BIN']
+          tmp=pathlib.Path(os.environ['TMP'])
+          cfg=tmp/'cfg.json'
+          lst=tmp/'list.json'
+          def run(*args):
+            r=subprocess.run(list(args), text=True, capture_output=True)
+            if r.returncode!=0:
+              sys.stderr.write(r.stdout+r.stderr)
+              raise SystemExit(r.returncode)
+            return r.stdout
+          run(binp,'init','--config',str(cfg))
+          run(binp,'connect','--config',str(cfg),'demo','--trusted-local','--',binp,'sample-server')
+          out=run(binp,'list','--config',str(cfg))
+          lst.write_text(out, encoding='utf-8')
+          d=json.loads(out)
+          ops=d['operations']
+          assert ops and ops[0]['id']=='demo.scores', ops
+          rev=ops[0]['revision']
+          assert isinstance(rev,str) and len(rev)>10, rev
+          run(binp,'grant','--config',str(cfg),'demo.scores',rev)
+          call_out=run(binp,'call','--config',str(cfg),'demo.scores','{}')
+          j=json.loads(call_out)
+          assert 'result' in j or 'receipt' in j, j
+          print('crate-smoke-ok')
+          PY
 
   release-artifacts-smoke:
     runs-on: ${{ matrix.os }}
@@ -178,22 +268,55 @@ jobs:
           ls -la
           test -f "${{ matrix.archive }}"
           test -f SHA256SUMS.txt
-          LINE=$(grep " ${{ matrix.archive }}" SHA256SUMS.txt | head -n1)
-          echo "$LINE" > /tmp/sum.txt
-          if command -v sha256sum >/dev/null; then sha256sum -c /tmp/sum.txt; else shasum -a 256 -c /tmp/sum.txt; fi
+          python - <<'PY'
+          import hashlib, pathlib, sys
+          archive = pathlib.Path(r"${{ matrix.archive }}")
+          sums = pathlib.Path('SHA256SUMS.txt').read_text(encoding='utf-8').splitlines()
+          matches = [l for l in sums if l.strip().endswith(' ' + archive.name) or l.strip().endswith(' *' + archive.name)]
+          assert len(matches) == 1, f'expected 1 checksum line for {archive.name}, got {len(matches)}: {matches}'
+          expected = matches[0].split()[0].lower().strip()
+          assert len(expected) == 64 and all(c in '0123456789abcdef' for c in expected), f'bad sha256 format: {expected!r}'
+          actual = hashlib.sha256(archive.read_bytes()).hexdigest().lower()
+          print(f'expected={expected}')
+          print(f'actual  ={actual}')
+          assert actual == expected, f'checksum mismatch for {archive.name}'
+          print('checksum-ok')
+          PY
           if [[ "${{ matrix.archive }}" == *.zip ]]; then 7z x -y "-o../extract" "${{ matrix.archive }}"; else tar -xzf "${{ matrix.archive }}" -C ../extract; fi
           cd ../extract
           BIN="${{ matrix.bin }}"
           test -f "$BIN"
           chmod +x "$BIN"
-          "$BIN" --version
-          "$BIN" --help >/dev/null
+          export BIN
           TMP=$(mktemp -d)
-          "$BIN" init --config "$TMP/cfg.json"
-          "$BIN" connect --config "$TMP/cfg.json" demo --trusted-local -- "$BIN" sample-server
-          "$BIN" list --config "$TMP/cfg.json" > "$TMP/list.json"
-          REV=$(python -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])" 2>/dev/null || REV=$(python3 -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])"))
-          "$BIN" grant --config "$TMP/cfg.json" demo.scores "$REV"
-          "$BIN" call --config "$TMP/cfg.json" demo.scores '{}'
+          export TMP
+          python - <<'PY'
+          import json, os, subprocess, sys, pathlib
+          binp=os.environ['BIN']
+          tmp=pathlib.Path(os.environ['TMP'])
+          cfg=tmp/'cfg.json'
+          def run(*args):
+            r=subprocess.run(list(args), text=True, capture_output=True)
+            if r.returncode!=0:
+              sys.stderr.write(r.stdout+r.stderr)
+              raise SystemExit(r.returncode)
+            return r.stdout
+          version=run(binp,'--version').strip()
+          assert 'mcp2api 0.5.0' in version, version
+          run(binp,'--help')
+          run(binp,'init','--config',str(cfg))
+          run(binp,'connect','--config',str(cfg),'demo','--trusted-local','--',binp,'sample-server')
+          out=run(binp,'list','--config',str(cfg))
+          d=json.loads(out)
+          ops=d['operations']
+          assert ops and ops[0]['id']=='demo.scores', ops
+          rev=ops[0]['revision']
+          assert isinstance(rev,str) and len(rev)>10, rev
+          run(binp,'grant','--config',str(cfg),'demo.scores',rev)
+          call_out=run(binp,'call','--config',str(cfg),'demo.scores','{}')
+          j=json.loads(call_out)
+          assert 'result' in j or 'receipt' in j, j
+          print('release-artifact-smoke-ok', version)
+          PY
 
 
