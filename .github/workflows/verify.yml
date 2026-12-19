@@ -151,7 +151,7 @@ jobs:
             send({'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'ci','version':'1'}}})
             r=recv(); assert r.get('id')==1 and 'result' in r and 'error' not in r, r
             send({'jsonrpc':'2.0','method':'notifications/initialized','params':{}})
-            send({'jsonrpc':'2.0','id':2,'method':'tools/list','params':{}}})
+            send({'jsonrpc':'2.0','id':2,'method':'tools/list','params':{}})
             r=recv(); assert r.get('id')==2 and 'result' in r, r
             tools=[t['name'] for t in r['result'].get('tools',[])]
             assert {'search','inspect','call','run'}.issubset(set(tools)), tools
