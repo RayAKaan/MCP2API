@@ -44,6 +44,7 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
 
   sbom:
     runs-on: ubuntu-latest
@@ -70,9 +71,8 @@ jobs:
           docker run --rm mcp2api:verify --version
           docker run --rm mcp2api:verify --help >/tmp/help.txt
           docker run --rm --entrypoint /bin/sh mcp2api:verify -lc 'id; ls -la /usr/local/bin/mcp2api'
-          # stdio MCP smoke
           python3 - <<'PY'
-          import json, subprocess, sys, time
+          import json, subprocess
           p=subprocess.Popen(['docker','run','--rm','-i','--entrypoint','mcp2api','mcp2api:verify','mcp'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
           def send(obj):
             p.stdin.write(json.dumps(obj)+'\n'); p.stdin.flush()
@@ -86,7 +86,7 @@ jobs:
           p.terminate(); p.wait(timeout=5)
           PY
       - name: trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.24.0
         with:
           image-ref: mcp2api:verify
           format: table
@@ -109,7 +109,8 @@ jobs:
         run: |
           set -euxo pipefail
           cargo package --locked
-          mkdir -p /tmp/crate && tar -xf target/package/mcp2api-0.5.0.crate -C /tmp/crate
+          mkdir -p /tmp/crate
+          tar -xf target/package/mcp2api-0.5.0.crate -C /tmp/crate
           cargo install --path /tmp/crate/mcp2api-0.5.0 --locked --root /tmp/mcp2api-root --force
           /tmp/mcp2api-root/bin/mcp2api --version
           /tmp/mcp2api-root/bin/mcp2api --help >/dev/null
@@ -122,14 +123,8 @@ jobs:
           "$BIN" init --config "$TMP/cfg.json"
           "$BIN" connect --config "$TMP/cfg.json" demo --trusted-local -- "$BIN" sample-server
           "$BIN" list --config "$TMP/cfg.json" > "$TMP/list.json"
-          python3 - <<'PY'
-          import json,subprocess,os
-          d=json.load(open(os.environ['TMP']+'/list.json'))
-          rev=d['operations'][0]['revision']
-          print(rev)
-          open(os.environ['TMP']+'/rev.txt','w').write(rev)
-          PY
-          "$BIN" grant --config "$TMP/cfg.json" demo.scores "$(cat "$TMP/rev.txt")"
+          REV=$(python3 -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])")
+          "$BIN" grant --config "$TMP/cfg.json" demo.scores "$REV"
           "$BIN" call --config "$TMP/cfg.json" demo.scores '{}'
 
   release-artifacts-smoke:
@@ -169,10 +164,6 @@ jobs:
           "$BIN" init --config "$TMP/cfg.json"
           "$BIN" connect --config "$TMP/cfg.json" demo --trusted-local -- "$BIN" sample-server
           "$BIN" list --config "$TMP/cfg.json" > "$TMP/list.json"
-          python3 - <<'PY'
-          import json,os
-          d=json.load(open(os.environ['TMP']+'/list.json'))
-          open(os.environ['TMP']+'/rev.txt','w').write(d['operations'][0]['revision'])
-          PY
-          "$BIN" grant --config "$TMP/cfg.json" demo.scores "$(cat "$TMP/rev.txt")"
+          REV=$(python3 -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])")
+          "$BIN" grant --config "$TMP/cfg.json" demo.scores "$REV"
           "$BIN" call --config "$TMP/cfg.json" demo.scores '{}'
