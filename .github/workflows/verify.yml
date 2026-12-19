@@ -183,7 +183,7 @@ jobs:
           cd ../extract
           BIN="${{ matrix.bin }}"
           test -f "$BIN"
-          chmod +x "$BIN" || true
+          chmod +x "$BIN"
           "$BIN" --version
           "$BIN" --help >/dev/null
           TMP=$(mktemp -d)
@@ -193,3 +193,4 @@ jobs:
           REV=$(python3 -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])")
           "$BIN" grant --config "$TMP/cfg.json" demo.scores "$REV"
           "$BIN" call --config "$TMP/cfg.json" demo.scores '{}'
+
