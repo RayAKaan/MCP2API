@@ -78,7 +78,7 @@ jobs:
           docker run --rm mcp2api:verify --help >/tmp/help.txt
           docker run --rm --entrypoint /bin/sh mcp2api:verify -lc 'id -u; id -un'
           test "$(docker run --rm --entrypoint /bin/sh mcp2api:verify -lc 'id -u')" != "0"
-          python3 - <<'PY'
+          python - <<'PY'
           import json, subprocess, sys
           p=subprocess.Popen(['docker','run','--rm','-i','--entrypoint','mcp2api','mcp2api:verify','mcp'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
           def send(obj):
@@ -136,7 +136,7 @@ jobs:
           "$BIN" init --config "$TMP/cfg.json"
           "$BIN" connect --config "$TMP/cfg.json" demo --trusted-local -- "$BIN" sample-server
           "$BIN" list --config "$TMP/cfg.json" > "$TMP/list.json"
-          REV=$(python3 -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])")
+          REV=$(python -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])" 2>/dev/null || REV=$(python3 -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])"))
           "$BIN" grant --config "$TMP/cfg.json" demo.scores "$REV"
           "$BIN" call --config "$TMP/cfg.json" demo.scores '{}'
 
@@ -178,7 +178,9 @@ jobs:
           ls -la
           test -f "${{ matrix.archive }}"
           test -f SHA256SUMS.txt
-          if command -v sha256sum >/dev/null; then grep " ${{ matrix.archive }}" SHA256SUMS.txt | sha256sum -c -; else grep " ${{ matrix.archive }}" SHA256SUMS.txt | shasum -a 256 -c -; fi
+          LINE=$(grep " ${{ matrix.archive }}" SHA256SUMS.txt | head -n1)
+          echo "$LINE" > /tmp/sum.txt
+          if command -v sha256sum >/dev/null; then sha256sum -c /tmp/sum.txt; else shasum -a 256 -c /tmp/sum.txt; fi
           if [[ "${{ matrix.archive }}" == *.zip ]]; then 7z x -y "-o../extract" "${{ matrix.archive }}"; else tar -xzf "${{ matrix.archive }}" -C ../extract; fi
           cd ../extract
           BIN="${{ matrix.bin }}"
@@ -190,7 +192,8 @@ jobs:
           "$BIN" init --config "$TMP/cfg.json"
           "$BIN" connect --config "$TMP/cfg.json" demo --trusted-local -- "$BIN" sample-server
           "$BIN" list --config "$TMP/cfg.json" > "$TMP/list.json"
-          REV=$(python3 -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])")
+          REV=$(python -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])" 2>/dev/null || REV=$(python3 -c "import json; d=json.load(open('$TMP/list.json')); print(d['operations'][0]['revision'])"))
           "$BIN" grant --config "$TMP/cfg.json" demo.scores "$REV"
           "$BIN" call --config "$TMP/cfg.json" demo.scores '{}'
+
 
