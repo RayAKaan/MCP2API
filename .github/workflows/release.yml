@@ -59,7 +59,7 @@ jobs:
           cd dist
           if [[ "${{ matrix.archive }}" == "zip" ]]; then 7z a "$name.zip" "$name"; else tar -czf "$name.tar.gz" "$name"; fi
           if command -v sha256sum >/dev/null; then sha256sum "$name".* > "$name.sha256"; else shasum -a 256 "$name".* > "$name.sha256"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mcp2api-${{ matrix.target }}
           path: dist/*
