@@ -130,7 +130,7 @@ jobs:
           REV=$(cat /tmp/rev.txt)
           docker run --rm -v "$VOL:/data" mcp2api:verify grant --config /data/cfg.json demo.scores "$REV"
           python - <<'PY'
-          import json, subprocess, queue, threading, os
+          import json, subprocess, queue, threading, os, time
           rev=open('/tmp/rev.txt').read().strip()
           cmd=['docker','run','--rm','-i','-v','mcp2api-verify-data:/data','--entrypoint','mcp2api','mcp2api:verify','--config','/data/cfg.json','mcp']
           p=subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
@@ -162,6 +162,9 @@ jobs:
           p.terminate()
           try: p.wait(timeout=5)
           except Exception: p.kill(); p.wait(timeout=5)
+          for _ in range(10):
+            if p.poll() is not None: break
+            time.sleep(0.5)
           PY
           docker volume rm "$VOL" 
       - name: trivy scan
