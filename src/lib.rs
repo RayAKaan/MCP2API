@@ -108,7 +108,45 @@ fn stamp() -> u64 {
         .unwrap_or_default()
         .as_secs()
 }
-async fn connect(s: &Server) -> Result<Client> {
+/// Drain a child's stderr so it can neither block on a full pipe nor pollute
+/// the JSON-RPC stream. The last lines are kept for startup diagnostics.
+fn drain_stderr(
+    stderr: tokio::process::ChildStderr,
+) -> (
+    std::sync::Arc<Mutex<std::collections::VecDeque<String>>>,
+    tokio::task::JoinHandle<()>,
+) {
+    let tail = std::sync::Arc::new(Mutex::new(std::collections::VecDeque::new()));
+    let keep = tail.clone();
+    let task = tokio::spawn(async move {
+        use tokio::io::{AsyncBufReadExt, BufReader};
+        let mut lines = BufReader::new(stderr).lines();
+        while let Ok(Some(line)) = lines.next_line().await {
+            let mut q = keep.lock().await;
+            if q.len() == 8 {
+                q.pop_front();
+            }
+            q.push_back(line.chars().take(300).collect());
+        }
+    });
+    (tail, task)
+}
+async fn stderr_suffix(
+    tail: &std::sync::Arc<Mutex<std::collections::VecDeque<String>>>,
+    task: tokio::task::JoinHandle<()>,
+) -> String {
+    let _ = timeout(Duration::from_millis(300), task).await;
+    let q = tail.lock().await;
+    if q.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "; stderr: {}",
+            q.iter().cloned().collect::<Vec<_>>().join(" | ")
+        )
+    }
+}
+async fn connect(name: &str, s: &Server) -> Result<Client> {
     let lifecycle = if s.discover {
         ClientLifecycleMode::Discover {
             preferred_versions: vec![ProtocolVersion::V_2026_07_28],
@@ -119,18 +157,41 @@ async fn connect(s: &Server) -> Result<Client> {
     let client = match (&s.command, &s.url) {
         (Some(bin), None) => {
             let (cmd, _policy) = isolation::child(bin, s)?;
-            let (t, _) = TokioChildProcess::builder(cmd)
-                .stderr(std::process::Stdio::null())
+            let (t, stderr) = TokioChildProcess::builder(cmd)
+                .stderr(std::process::Stdio::piped())
                 .max_line_length(MAX)
                 .spawn()
                 .with_context(|| {
                     format!(
-                        "cannot start upstream '{bin}': executable not found or not runnable; check PATH or configure an absolute path"
+                        "cannot start upstream '{name}' ({bin}): executable not found or not runnable; check PATH or configure an absolute path"
                     )
                 })?;
-            watch::Watch::default()
-                .serve_with_lifecycle(t, lifecycle)
-                .await?
+            let (tail, drain) = stderr
+                .map(drain_stderr)
+                .map(|(t, d)| (Some(t), Some(d)))
+                .unwrap_or((None, None));
+            match timeout(
+                Duration::from_secs(10),
+                watch::Watch::default().serve_with_lifecycle(t, lifecycle),
+            )
+            .await
+            {
+                Ok(Ok(c)) => c,
+                Ok(Err(e)) => {
+                    let extra = match (&tail, drain) {
+                        (Some(t), Some(d)) => stderr_suffix(t, d).await,
+                        _ => String::new(),
+                    };
+                    bail!("cannot initialize upstream '{name}' ({bin}): {e}{extra}")
+                }
+                Err(_) => {
+                    let extra = match (&tail, drain) {
+                        (Some(t), Some(d)) => stderr_suffix(t, d).await,
+                        _ => String::new(),
+                    };
+                    bail!("upstream '{name}' ({bin}) did not answer initialize within 10s and was stopped{extra}")
+                }
+            }
         }
         (None, Some(uri)) => {
             let url = reqwest::Url::parse(uri)?;
@@ -156,12 +217,18 @@ async fn connect(s: &Server) -> Result<Client> {
             let http = reqwest::Client::builder()
                 .redirect(reqwest::redirect::Policy::none())
                 .build()?;
-            watch::Watch::default()
-                .serve_with_lifecycle(
+            match timeout(
+                Duration::from_secs(10),
+                watch::Watch::default().serve_with_lifecycle(
                     StreamableHttpClientTransport::with_client(http, cfg),
                     lifecycle,
-                )
-                .await?
+                ),
+            )
+            .await
+            {
+                Ok(r) => r.with_context(|| format!("cannot initialize upstream '{name}' ({uri})"))?,
+                Err(_) => bail!("upstream '{name}' ({uri}) did not answer initialize within 10s"),
+            }
         }
         _ => bail!("choose command or URL"),
     };
@@ -199,7 +266,7 @@ async fn scan_existing(
             if let (Some(expected), Some(bin)) = (pin, &s.command) {
                 ensure!(production::pin(bin)? == expected, "executable changed")
             }
-            Arc::new(connect(&s).await?)
+            Arc::new(connect(&name, &s).await?)
         }
     };
     let epoch = client.service().epoch();
