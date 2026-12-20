@@ -110,8 +110,6 @@ Windows PowerShell 5.1 strips double quotes inside single-quoted arguments. Thes
 ```powershell
 # PowerShell 5.1 / 7: escape the inner quotes
 mcp2api call --config mcp2api.json demo.scores '{}' --view '{\"limit\":5}'
-# or use --% to stop PowerShell from parsing the rest of the line
-mcp2api --% call --config mcp2api.json demo.scores {} --view {"limit":5}
 ```
 
 Command Prompt (`cmd.exe`):

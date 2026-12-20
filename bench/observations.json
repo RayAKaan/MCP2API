@@ -22,7 +22,7 @@
         "descending": true,
         "limit": 5
       },
-      "stdout_bytes": 1131,
+      "stdout_bytes": 1130,
       "receipt_source_bytes": 267946,
       "receipt_result_bytes": 164,
       "rows_returned": 5,
@@ -34,7 +34,7 @@
       "view": {
         "distinct": "score"
       },
-      "stdout_bytes": 6328,
+      "stdout_bytes": 6326,
       "receipt_source_bytes": 267946,
       "receipt_result_bytes": 2130,
       "rows_returned": 100,

@@ -529,7 +529,7 @@ impl Engine {
         );
         ensure!(
             user == "owner" || cfg.scopes.get(user).is_some_and(|a| a.contains(&c.id)),
-            "principal '{user}' is not authorized for '{}'",
+            "operation denied: principal '{user}' is not authorized for '{}'",
             c.id
         );
         match cfg.grants.get(&c.id) {
