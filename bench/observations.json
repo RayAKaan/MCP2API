@@ -1,0 +1,57 @@
+{
+  "mcp2api": "mcp2api 0.5.0",
+  "tokenizer": "none (byte counts only)",
+  "dataset": {
+    "generator": "sample-server (deterministic: id=i, score=i%100)",
+    "rows": 10000
+  },
+  "workloads": [
+    {
+      "name": "W1_full",
+      "view": null,
+      "stdout_bytes": 268763,
+      "receipt_source_bytes": 267946,
+      "receipt_result_bytes": 267946,
+      "rows_returned": 10000,
+      "oracle": null
+    },
+    {
+      "name": "W2_top5",
+      "view": {
+        "sort": "score",
+        "descending": true,
+        "limit": 5
+      },
+      "stdout_bytes": 1131,
+      "receipt_source_bytes": 267946,
+      "receipt_result_bytes": 164,
+      "rows_returned": 5,
+      "oracle": true,
+      "stdout_reduction_pct": 99.58
+    },
+    {
+      "name": "W3_distinct_scores",
+      "view": {
+        "distinct": "score"
+      },
+      "stdout_bytes": 6328,
+      "receipt_source_bytes": 267946,
+      "receipt_result_bytes": 2130,
+      "rows_returned": 100,
+      "oracle": true,
+      "stdout_reduction_pct": 97.65
+    },
+    {
+      "name": "W4_count",
+      "view": {
+        "aggregate": "count"
+      },
+      "stdout_bytes": 829,
+      "receipt_source_bytes": 267946,
+      "receipt_result_bytes": 45,
+      "rows_returned": 0,
+      "oracle": true,
+      "stdout_reduction_pct": 99.69
+    }
+  ]
+}

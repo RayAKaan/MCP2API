@@ -2,12 +2,19 @@ use super::*;
 use std::io::Write;
 use std::sync::atomic::{AtomicUsize, Ordering};
 pub fn policy_lock(path: &Path, exclusive: bool) -> Result<fs::File> {
+    let lock = path.with_extension("policy.lock");
     let f = fs::OpenOptions::new()
         .create(true)
         .truncate(false)
         .read(true)
         .write(true)
-        .open(path.with_extension("policy.lock"))?;
+        .open(&lock)
+        .with_context(|| {
+            format!(
+                "cannot open {}; does the configuration directory exist? pass --config <path>",
+                lock.display()
+            )
+        })?;
     if exclusive {
         f.lock()?
     } else {

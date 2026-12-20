@@ -76,7 +76,17 @@ pub fn search(list: &V, q: &str) -> V {
         }
     }
     hits.sort_by_key(|h| std::cmp::Reverse(h.0));
-    json!({"matches":hits.len(),"candidates":hits.into_iter().take(8).map(|h|h.1).collect::<Vec<_>>()})
+    let mut out = json!({"matches":hits.len(),"candidates":hits.into_iter().take(8).map(|h|h.1).collect::<Vec<_>>()});
+    if out["matches"] == 0 {
+        out["hint"] = json!(
+            if list["operations"].as_array().is_none_or(|a| a.is_empty()) {
+                "no approved tools are visible yet; review with 'mcp2api list' and grant tools with 'mcp2api grant <id> <revision>'"
+            } else {
+                "no approved tool matched; try an exact tool id or a word from its description"
+            }
+        );
+    }
+    out
 }
 fn slug(id: &str) -> String {
     id.bytes().map(|c| format!("{c:02x}")).collect()
@@ -292,7 +302,7 @@ impl ServerHandler for Engine {
         _: RequestContext<RoleServer>,
     ) -> Result<ListToolsResult, rmcp::ErrorData> {
         let tools = if std::env::var("MCP2API_FULL_MENU").as_deref() != Ok("1") {
-            [("search","Find reads."),("inspect","Schema by ID, @call or @run."),("call","Read by ID."),("run","Execute reads.")].into_iter().map(|(n,d)|{
+            [("search","Find approved tool IDs by action or field. Returns id and description; inspect before use."),("inspect","Show the input schema, approval state and revision for a tool ID (or @call/@run)."),("call","Invoke an approved tool by ID. Optional view projects the result locally (filter, sort, limit, fields, distinct, aggregate) before it is returned."),("run","Preview or execute one or more reads. Bind a later argument to an earlier result with [index, JSON pointer]. Use mode for execution checkpoints (status, part, result, cancel, resume).")].into_iter().map(|(n,d)|{
  let schema=match n{
  "run"=>json!({"type":"object","properties":{"calls":{"type":"array","items":{"type":"object"}},"mode":{"type":"string"}}}),
  "call"=>json!({"type":"object","properties":{"id":{"type":"string"},"args":{"type":"object"},"view":{"type":"object"}},"required":["id"]}),

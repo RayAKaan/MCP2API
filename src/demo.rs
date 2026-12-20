@@ -81,6 +81,25 @@ pub async fn demo() -> Result<()> {
     let out=e.execute(serde_json::from_value(json!({"calls":[{"id":"local.scores","view":{"expect":10000,"unique":"id","sort":"score","descending":true,"limit":5}}]}))?).await?;
     let expected: Vec<_> = (0..5).map(|i| json!({"id":99+i*100,"score":99})).collect();
     anyhow::ensure!(out["result"]["rows"] == json!(expected), "sample mismatch");
-    println!("{}", serde_json::to_string_pretty(&out)?);
+    let mut shown = out.clone();
+    shown["demonstration"] = json!({
+        "operation": "local.scores",
+        "description": "listed 10,000 sample scores over MCP and projected the 5 highest locally before returning them",
+        "records_processed": out["result"]["input"],
+        "records_returned": out["result"]["rows"].as_array().map(|a| a.len()).unwrap_or(0),
+        "records_omitted": out["result"]["omitted"],
+        "source_bytes": out["receipt"]["source_bytes"],
+        "result_bytes": out["receipt"]["result_bytes"],
+        "note": "byte sizes are measured JSON payload sizes, not token counts"
+    });
+    eprintln!(
+        "demo: {} records processed, {} returned, {} omitted ({} source bytes -> {} result bytes; measured bytes, not tokens)",
+        shown["demonstration"]["records_processed"],
+        shown["demonstration"]["records_returned"],
+        shown["demonstration"]["records_omitted"],
+        shown["demonstration"]["source_bytes"],
+        shown["demonstration"]["result_bytes"]
+    );
+    println!("{}", serde_json::to_string_pretty(&shown)?);
     Ok(())
 }

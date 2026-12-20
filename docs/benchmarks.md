@@ -1,30 +1,21 @@
-﻿# Benchmarks (measured)
+﻿# Benchmarks
 
-## Token efficiency (T2, cl100k_base approximation via harness)
-Source: `H:\MCP2API-Qualification\qualification\raw\workloads-summary.json` (0.4.0/0.5.0-compatible workload harness reruns, 13 workloads, all correct).
+Only reproducible measurements are published here. Run them yourself with [`bench/`](../bench/README.md).
 
-| Metric | Value |
-|---|---:|
-| Workloads correct | 13/13 |
-| Mean MCP2API-attributable response tokens | 2753.5 |
-| Median | 118 |
-| p90 | 12570 |
-| p95 | 21996 |
-| Max | 21996 |
-| <500 tokens | 11/13 (84.6%) |
-| <1000 tokens | 11/13 (84.6%) |
-| >1000 tokens | 2/13 |
+## What is measured
 
-Outliers are payload-driven: `W05_distinct_customers` (997-row requested result) and `W13_big_scalar` (100KB scalar limitation case). Tiny-call overhead exists but remains small (`W07` 52 vs native 11, `W08` 50 vs 11).
+- **Byte reduction** (deterministic, reproducible): JSON payload bytes returned by the upstream tool vs bytes returned after local projection. This is a data-size measurement, not a token or cost measurement.
+- **Correctness oracle**: projected rows must equal the independently computed expected rows.
 
-## Functional qualification (0.5.0, local Windows)
-- `cargo test --workspace --release --locked`: PASS
-- Harness correctness: 76/76 PASS
-- Harness resilience: 50/50 PASS
-- Harness compatibility: 37/37 PASS
+## What is NOT measured / blocked
 
-## Not measured / blocked
-- Provider T1 token traces (no credentials/budget).
-- External competitor live runs (Anthropic PTC/Cloudflare/Goose runtime creds unavailable).
-- Linux confinement/systemd/SIGTERM production qualification (Windows host).
-- 24-hour sustained operation (not run in this session).
+- **Tokenizer-measured reduction**: no tokenizer run is included yet (tokenizer identity must be pinned before claiming it).
+- **Provider-reported reduction**: needs provider usage data from live model sessions (no credentials/budget here).
+- **End-to-end task performance**: needs model runs and a task harness.
+- **Competitive comparison with native MCP / other gateways**: requires controlled equivalent environments; not established.
+
+Do not read the byte figures as token savings, cost savings, or model-context savings. A 99% byte reduction is not a 99% token saving.
+
+## Internal qualification evidence
+
+Correctness, resilience and compatibility harness results and the full workload evidence are maintained outside the source release in the project's qualification workspace; they are not included in this package and are not claimed as publicly reproducible.

@@ -63,8 +63,11 @@ pub struct Config {
     pub pins: Map<String, String>,
 }
 pub fn load(p: &Path) -> Result<Config> {
-    let cfg: Config = serde_json::from_slice(&fs::read(p).context("cannot read config")?)
-        .context("invalid config")?;
+    let raw = fs::read(p).context("cannot read config")?;
+    // Windows editors and PowerShell 5.1 often write a UTF-8 BOM. Accept one
+    // leading BOM without modifying the file on disk.
+    let raw = raw.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&raw);
+    let cfg: Config = serde_json::from_slice(raw).context("invalid config")?;
     ensure!(
         cfg.servers.len() <= 64
             && cfg.servers.keys().all(|n| !n.is_empty()
@@ -93,6 +96,9 @@ pub fn save(p: &Path, c: &Config) -> Result<()> {
 pub fn digest<T: Serialize>(v: &T) -> String {
     format!("{:x}", Sha256::digest(serde_json::to_vec(v).unwrap()))
 }
+fn short(s: &str) -> &str {
+    &s[..s.len().min(12)]
+}
 pub fn history(p: &Path) -> PathBuf {
     p.with_extension("receipts.jsonl")
 }
@@ -116,7 +122,12 @@ async fn connect(s: &Server) -> Result<Client> {
             let (t, _) = TokioChildProcess::builder(cmd)
                 .stderr(std::process::Stdio::null())
                 .max_line_length(MAX)
-                .spawn()?;
+                .spawn()
+                .with_context(|| {
+                    format!(
+                        "cannot start upstream '{bin}': executable not found or not runnable; check PATH or configure an absolute path"
+                    )
+                })?;
             watch::Watch::default()
                 .serve_with_lifecycle(t, lifecycle)
                 .await?
@@ -199,9 +210,16 @@ async fn scan_existing(
         "list changed during discovery"
     );
     ensure!(tools.len() <= 10000, "tool budget exceeded");
+    // Identity uses the resolved executable, not the raw spelling, so a bare
+    // name and an absolute path to the same executable agree. A different
+    // resolved executable changes every revision and invalidates grants.
+    let mut identity = s.clone();
+    if let Some(bin) = identity.command.take() {
+        identity.command = Some(isolation::identity(&bin));
+    }
     let mut out = Vec::new();
     for (tool, route, meta) in tools {
-        let rev = digest(&(&s, &route, &meta, &tool));
+        let rev = digest(&(&identity, &route, &meta, &tool));
         let id = format!("{}.{}", name, tool.name);
         let input = jsonschema::validator_for(&json!(&tool.input_schema))?;
         let output = tool
@@ -431,13 +449,28 @@ impl Engine {
         let cfg = load(&self.path)?;
         self.refresh_policy(&cfg, false).await?;
         let r = self.reg.read().await;
-        let e = r.entries.get(id).context("not available")?;
+        let e = r
+            .entries
+            .get(id)
+            .with_context(|| format!("unknown tool id '{id}'; run 'mcp2api list'"))?;
         ensure!(
-            self.permitted(&cfg, id)
-                && cfg.grants.get(id) == Some(&e.rev)
-                && read_only(&e.tool)
-                && e.epoch == e.client.service().epoch(),
-            "not available"
+            self.permitted(&cfg, id),
+            "principal is not authorized for '{id}'"
+        );
+        if cfg.grants.get(id) != Some(&e.rev) {
+            bail!(
+                "tool '{id}' has not been granted at its current revision {}; review with 'mcp2api list' then run 'mcp2api grant {id} {}'",
+                short(&e.rev),
+                e.rev
+            )
+        }
+        ensure!(
+            read_only(&e.tool),
+            "operation '{id}' is not a read-only tool"
+        );
+        ensure!(
+            e.epoch == e.client.service().epoch(),
+            "upstream server restarted; retry"
         );
         Ok(json!({"id":id,"revision":e.rev,"allowed":true,"read":true,"tool":e.tool}))
     }
@@ -486,13 +519,40 @@ impl Engine {
     }
     fn permit(cfg: &Config, user: &str, c: &Call, e: &Entry) -> Result<()> {
         ensure!(
-            e.epoch == e.client.service().epoch()
-                && read_only(&e.tool)
-                && (user == "owner" || cfg.scopes.get(user).is_some_and(|a| a.contains(&c.id)))
-                && cfg.grants.get(&c.id) == Some(&e.rev)
-                && c.revision.as_ref().is_none_or(|r| r == &e.rev),
-            "operation denied or revision changed"
+            e.epoch == e.client.service().epoch(),
+            "upstream server restarted; retry"
         );
+        ensure!(
+            read_only(&e.tool),
+            "operation '{}' is not a read-only tool",
+            c.id
+        );
+        ensure!(
+            user == "owner" || cfg.scopes.get(user).is_some_and(|a| a.contains(&c.id)),
+            "principal '{user}' is not authorized for '{}'",
+            c.id
+        );
+        match cfg.grants.get(&c.id) {
+            None => bail!(
+                "tool '{}' has not been granted; review it with 'mcp2api list' then run 'mcp2api grant {} <revision>'",
+                c.id,
+                c.id
+            ),
+            Some(g) if g != &e.rev => bail!(
+                "tool '{}' changed since it was granted (revision mismatch: granted {}, current {}); review with 'mcp2api list' and grant the current revision",
+                c.id,
+                short(g),
+                short(&e.rev)
+            ),
+            Some(_) => {}
+        }
+        if let Some(r) = &c.revision {
+            ensure!(
+                r == &e.rev,
+                "requested revision does not match the current revision for '{}'; omit revision or use the value from 'mcp2api list'",
+                c.id
+            );
+        }
         Ok(())
     }
     async fn prepare(&self, p: &Plan, cfg: &Config) -> Result<Vec<Arc<Entry>>> {

@@ -6,6 +6,20 @@ use rmcp::ServiceExt;
 use serde_json::{Value, json};
 use std::{fs, path::PathBuf};
 
+fn disposable_path(p: &std::path::Path) -> bool {
+    let s = p.to_string_lossy().to_ascii_lowercase();
+    [
+        "\\temp\\",
+        "/tmp/",
+        "\\appdata\\local\\temp",
+        "\\target\\release\\",
+        "\\target\\debug\\",
+        "_cargo_target",
+    ]
+    .iter()
+    .any(|x| s.contains(x))
+}
+
 #[derive(Parser)]
 #[command(version, about)]
 struct Cli {
@@ -37,12 +51,18 @@ enum Action {
         /// Target agent id: opencode|claude-desktop|codex|cursor|vscode
         #[arg(long, default_value = "opencode")]
         agent: String,
+        /// Explicit target config file (defaults to the agent's user-level path)
+        #[arg(long)]
+        target: Option<PathBuf>,
     },
     /// Restore a config file backup created by setup
     Restore {
         /// Confirm restore
         #[arg(long)]
         yes: bool,
+        /// Restore even if the target changed after the backup was applied
+        #[arg(long)]
+        force: bool,
         /// Backup file to restore
         #[arg(long)]
         backup: Option<PathBuf>,
@@ -228,15 +248,41 @@ async fn main() -> Result<()> {
             let ops = cat["operations"].as_array().cloned().unwrap_or_default();
             let health = cat.get("health").cloned().unwrap_or(json!({}));
             let allowed = ops.iter().filter(|o| o["allowed"] == true).count();
+            let upstream_ready = health
+                .as_object()
+                .map(|m| {
+                    !m.is_empty()
+                        && m.values()
+                            .all(|v| v.as_str().unwrap_or("").starts_with("ready:"))
+                })
+                .unwrap_or(false);
+            let message = if health.as_object().is_none_or(|m| m.is_empty()) {
+                "no upstream servers configured"
+            } else if !upstream_ready {
+                "upstream unavailable; see health for the server error"
+            } else if ops.is_empty() {
+                "upstream connected but no tools were discovered"
+            } else if allowed == 0 {
+                "upstream connected; tools discovered but none authorized - grant access before calling a tool (mcp2api grant <id> <revision>)"
+            } else if allowed < ops.len() {
+                "upstream connected; some discovered tools are authorized and callable"
+            } else {
+                "upstream connected; all discovered tools are authorized and callable"
+            };
             println!(
                 "{}",
                 serde_json::to_string_pretty(
-                    &json!({"config":p,"health":health,"operations":ops.len(),"allowed":allowed,"ready":health.as_object().map(|m| !m.is_empty() && m.values().all(|v| v.as_str().unwrap_or("").starts_with("ready:"))).unwrap_or(false)})
+                    &json!({"config":p,"health":health,"operations":ops.len(),"allowed":allowed,"callable":allowed,"ready":upstream_ready,"message":message})
                 )?
             );
             return Ok(());
         }
-        Setup { apply, yes, agent } => {
+        Setup {
+            apply,
+            yes,
+            agent,
+            target,
+        } => {
             let home = PathBuf::from(
                 std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
                     .context("home dir not found")?,
@@ -266,21 +312,48 @@ async fn main() -> Result<()> {
                     "manual",
                 ),
             ];
+            let (_, default_path, _) = candidates
+                .iter()
+                .find(|(n, _, _)| *n == agent)
+                .with_context(|| format!("unknown agent '{agent}'"))?
+                .clone();
+            let op = target.unwrap_or(default_path.clone());
+            let scope = if op == default_path {
+                "user-global"
+            } else {
+                "custom"
+            };
             let mut found = vec![];
             for (name, path, mode) in &candidates {
                 found.push(json!({"agent":name,"path":path,"detected":path.exists(),"mode":mode}));
             }
             let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("mcp2api"));
+            let entry = json!({"type":"local","command":[exe.to_string_lossy(),"mcp","--config",p.to_string_lossy()],"enabled":true});
+            let mut warnings = vec![];
+            if disposable_path(&exe) {
+                warnings.push("mcp2api executable is in a temporary/build directory; install it to a stable location before applying".to_string());
+            }
+            if disposable_path(&p) {
+                warnings.push(
+                    "configuration path is temporary; use a stable absolute path".to_string(),
+                );
+            }
             let proposal = json!({
-                "action":"dry-run",
+                "action": if apply { "apply" } else { "dry-run" },
+                "agent": agent,
+                "target": op,
+                "scope": scope,
+                "target_exists": op.exists(),
                 "config": p,
-                "mcp2api_command": [exe.to_string_lossy(), "mcp", "--config", &p.to_string_lossy()],
+                "mcp2api_executable": exe,
+                "entry": {"mcp2api": entry},
+                "preview": {"add": {"mcp2api": entry}},
+                "warnings": warnings,
                 "detected_agents": found,
                 "notes": [
-                    "No files were changed.",
-                    "Auto-apply is currently implemented for OpenCode JSON only (--agent opencode --apply --yes).",
-                    "For other agents, add the shown mcp2api stdio command manually.",
-                    "MCP2API is local-first and secure-by-default; do not expose public endpoints without explicit auth."
+                    "No files are changed unless --apply --yes is passed.",
+                    "Auto-apply is implemented for OpenCode JSON only; for other agents add the shown mcp2api stdio command manually.",
+                    "Use --target to point setup at an isolated workspace configuration for testing."
                 ]
             });
             if apply {
@@ -289,35 +362,59 @@ async fn main() -> Result<()> {
                     agent == "opencode",
                     "automatic apply currently supports --agent opencode only"
                 );
-                let op = home.join(".config/opencode/opencode.json");
-                ensure!(op.exists(), "OpenCode config not found; no changes made");
+                ensure!(
+                    op.exists(),
+                    "target config not found: {}; no changes made",
+                    op.display()
+                );
                 let raw = fs::read_to_string(&op)?;
                 let mut v: Value =
-                    serde_json::from_str(&raw).context("OpenCode config is not valid JSON")?;
+                    serde_json::from_str(&raw).context("target config is not valid JSON")?;
                 let mcp = v
                     .as_object_mut()
-                    .context("OpenCode config must be a JSON object")?
+                    .context("target config must be a JSON object")?
                     .entry("mcp")
                     .or_insert_with(|| json!({}));
-                let mcp_obj = mcp
-                    .as_object_mut()
-                    .context("OpenCode mcp field must be an object")?;
+                let mcp_obj = mcp.as_object_mut().context("mcp field must be an object")?;
                 ensure!(
                     !mcp_obj.contains_key("mcp2api"),
                     "mcp2api entry already exists; no changes made"
                 );
                 let backup = op.with_extension("json.bak.mcp2api");
+                let manifest = PathBuf::from(format!("{}.manifest.json", backup.to_string_lossy()));
                 if !backup.exists() {
                     fs::write(&backup, &raw)?;
                 }
-                mcp_obj.insert("mcp2api".into(), json!({"type":"local","command":[exe.to_string_lossy(),"mcp","--config",p.to_string_lossy()],"enabled":true}));
+                mcp_obj.insert("mcp2api".into(), entry);
+                let pretty = serde_json::to_string_pretty(&v)? + "\n";
+                let applied = mcp2api::digest(&pretty);
                 let tmp = op.with_extension("json.tmp.mcp2api");
-                fs::write(&tmp, serde_json::to_string_pretty(&v)? + "\n")?;
+                fs::write(&tmp, &pretty)?;
                 fs::rename(&tmp, &op)?;
+                let check: Result<()> = (|| {
+                    let now: Value = serde_json::from_str(&fs::read_to_string(&op)?)?;
+                    ensure!(
+                        now["mcp"]["mcp2api"]["command"][0] == v["mcp"]["mcp2api"]["command"][0],
+                        "verification failed: mcp2api entry missing after write"
+                    );
+                    Ok(())
+                })();
+                if let Err(err) = check {
+                    fs::write(&op, &raw)?;
+                    return Err(err.context("apply verification failed; original file restored"));
+                }
+                fs::write(
+                    &manifest,
+                    serde_json::to_string_pretty(&json!({
+                        "target": op,
+                        "applied_sha256": applied,
+                        "time": std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs()
+                    }))?,
+                )?;
                 println!(
                     "{}",
                     serde_json::to_string_pretty(
-                        &json!({"applied":true,"agent":"opencode","path":op,"backup":backup,"entry":"mcp2api","note":"backup kept; use restore command with --backup and --target --yes to revert"})
+                        &json!({"applied":true,"agent":"opencode","target":op,"scope":scope,"backup":backup,"manifest":manifest,"entry":"mcp2api","note":"backup kept; use restore with --backup --target --yes to revert (refuses if the target changed after apply)"})
                     )?
                 );
                 return Ok(());
@@ -327,6 +424,7 @@ async fn main() -> Result<()> {
         }
         Restore {
             yes,
+            force,
             backup,
             target,
         } => {
@@ -335,6 +433,24 @@ async fn main() -> Result<()> {
             let target = target.context("pass --target <path>")?;
             ensure!(backup.exists(), "backup not found");
             let raw = fs::read(&backup)?;
+            if !force {
+                let manifest = PathBuf::from(format!("{}.manifest.json", backup.to_string_lossy()));
+                ensure!(
+                    manifest.exists(),
+                    "no manifest for this backup; pass --force to restore over the current target"
+                );
+                let m: Value = serde_json::from_slice(&fs::read(&manifest)?)?;
+                ensure!(
+                    m["target"].as_str().map(PathBuf::from) == Some(target.clone()),
+                    "backup was created for a different target; pass --force to override"
+                );
+                let now = fs::read_to_string(&target)
+                    .context("target is missing or not UTF-8; pass --force to restore anyway")?;
+                ensure!(
+                    mcp2api::digest(&now) == m["applied_sha256"].as_str().unwrap_or(""),
+                    "target changed since the backup was applied; pass --force to overwrite"
+                );
+            }
             let tmp = target.with_extension("restore.tmp");
             fs::write(&tmp, &raw)?;
             fs::rename(&tmp, &target)?;
@@ -364,9 +480,17 @@ async fn main() -> Result<()> {
  Grant{id,revision}=>{
  let mut cfg=load(&p)?;
  let cat=e.catalog(true).await?;
- ensure!(cat["operations"].as_array().unwrap().iter().any(|v|v["id"]==id&&v["revision"]==revision&&v["read"]==true),"operation unavailable or revision mismatch");
- cfg.reviewed.insert(id.clone(),cat["operations"].as_array().unwrap().iter().find(|x|x["id"]==id).unwrap()["tool"].clone());if let Some((name,_))=id.split_once('.') && let Some(bin)=cfg.servers.get(name).and_then(|s|s.command.as_ref()).filter(|_|!cfg.servers[name].trusted_local){cfg.pins.insert(name.into(),mcp2api::production::pin(bin)?);}
-cfg.grants.insert(id,revision);save(&p,&cfg)?;return Ok(())},
+ let ops=cat["operations"].as_array().cloned().unwrap_or_default();
+ let Some(op)=ops.iter().find(|x|x["id"]==id) else {
+   let health=cat.get("health").cloned().unwrap_or(json!({}));
+   anyhow::bail!("tool '{id}' is not available; health={health}; run 'mcp2api list' to see discovered tool ids")
+ };
+ let current=op["revision"].as_str().unwrap_or("");
+ anyhow::ensure!(current==revision,"revision mismatch for '{id}': current revision is {current}; review with 'mcp2api list' then grant that revision");
+ anyhow::ensure!(op["read"]==true,"tool '{id}' is not a read-only tool");
+ cfg.reviewed.insert(id.clone(),op["tool"].clone());
+ if let Some((name,_))=id.split_once('.') && let Some(bin)=cfg.servers.get(name).and_then(|s|s.command.as_ref()).filter(|_|!cfg.servers[name].trusted_local){cfg.pins.insert(name.into(),mcp2api::production::pin(bin)?);}
+ cfg.grants.insert(id,revision);save(&p,&cfg)?;return Ok(())},
  Search{query}=>interface::invoke(&e,"search",json!({"query":query})).await?,
  Inspect{id}=>interface::invoke(&e,"inspect",json!({"id":id})).await?,
  Call{id,args,view}=>interface::invoke(&e,"call",json!({"id":id,"args":serde_json::from_str::<Value>(&args)?,"view":view.map(|s|serde_json::from_str::<Value>(&s)).transpose()?})).await?,
