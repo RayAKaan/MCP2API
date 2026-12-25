@@ -1,4 +1,4 @@
-﻿name: verify
+name: verify
 on:
   workflow_dispatch:
     inputs:
@@ -263,7 +263,7 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: dtolnay/rust-toolchain@1.120.0
       - uses: Swatinem/rust-cache@v2
       - name: package and install
         shell: bash
