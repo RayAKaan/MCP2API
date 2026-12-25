@@ -1,4 +1,4 @@
-﻿name: verify
+name: verify
 on:
   workflow_dispatch:
     inputs:
@@ -334,7 +334,7 @@ jobs:
             archive: mcp2api-0.5.0-aarch64-apple-darwin.tar.gz
             bin: mcp2api-0.5.0-aarch64-apple-darwin/mcp2api
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: ${{ matrix.artifact }}
           run-id: ${{ inputs.release_run_id }}
