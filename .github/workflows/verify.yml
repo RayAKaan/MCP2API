@@ -1,4 +1,4 @@
-﻿name: verify
+name: verify
 on:
   workflow_dispatch:
     inputs:
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v3
       - id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           load: true
