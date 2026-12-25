@@ -1,4 +1,4 @@
-﻿[package]
+[package]
 name = "mcp2api"
 version = "0.5.0"
 edition = "2024"
@@ -29,7 +29,7 @@ exclude = [
 ]
 
 [dependencies]
-rmcp = { version = "=3.15.0", features = ["client", "server", "transport-child-process", "transport-streamable-http-client-reqwest", "transport-io"] }
+rmcp = { version = "=3.16.0", features = ["client", "server", "transport-child-process", "transport-streamable-http-client-reqwest", "transport-io"] }
 tokio = { version = "1", features = ["full"] }
 axum = "0.8"
 serde = { version = "1", features = ["derive"] }
