@@ -1,4 +1,4 @@
-﻿name: verify
+name: verify
 on:
   workflow_dispatch:
     inputs:
@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - id: build
         uses: docker/build-push-action@v6
         with:
